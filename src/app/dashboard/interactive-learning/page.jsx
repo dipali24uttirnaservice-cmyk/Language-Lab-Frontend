@@ -103,7 +103,7 @@ function InteractiveStudioContent() {
   // =========================
   // RECORDING & AUDIO STATE
   // =========================
-  const [recordingState, setRecordingState] = useState("idle"); // "idle" | "recording" | "analyzing" | "evaluated"
+  const [recordingState, setRecordingState] = useState("idle"); // "idle" | "recording" | "recorded" | "analyzing" | "evaluated"
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [audioBlob, setAudioBlob] = useState(null);
   const [localAudioUrl, setLocalAudioUrl] = useState(null);
@@ -380,7 +380,7 @@ function InteractiveStudioContent() {
     }
   };
 
-  const stopRecordingAndEvaluate = async () => {
+  const stopRecording = () => {
     if (teleprompterIntervalRef.current) {
       clearInterval(teleprompterIntervalRef.current);
       teleprompterIntervalRef.current = null;
@@ -434,12 +434,17 @@ function InteractiveStudioContent() {
     const wavUrl = URL.createObjectURL(wavBlob);
     setAudioBlob(wavBlob);
     setLocalAudioUrl(wavUrl);
+    setRecordingState("recorded");
+  };
+
+  const analyzeRecording = async () => {
+    if (!audioBlob || !currentTask) return;
     setRecordingState("analyzing");
 
     // Send to Vosk Evaluation API
     try {
       const formData = new FormData();
-      formData.append("interactiveAudio", wavBlob, `attempt_${Date.now()}.wav`);
+      formData.append("interactiveAudio", audioBlob, `attempt_${Date.now()}.wav`);
 
       const res = await interactiveLearningApi.evaluateSpeech(
         currentTask._id,
@@ -451,7 +456,7 @@ function InteractiveStudioContent() {
       setRecordingState("evaluated");
     } catch (err) {
       console.error("[VoskEvaluationError]", err);
-      setRecordingState("idle");
+      setRecordingState("recorded");
       setStatusData({
         open: true,
         type: "error",
@@ -461,6 +466,15 @@ function InteractiveStudioContent() {
           "Vosk speech analysis could not process the audio. Please try speaking again.",
       });
     }
+  };
+
+  const handleRetryBeforeAnalyze = () => {
+    stopPacer();
+    setAudioBlob(null);
+    if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
+    setLocalAudioUrl(null);
+    setRecordingState("idle");
+    setRecordingDuration(0);
   };
 
   const stopRecordingImmediate = () => {
@@ -996,11 +1010,37 @@ function InteractiveStudioContent() {
               <motion.button
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={stopRecordingAndEvaluate}
+                onClick={stopRecording}
                 className="bg-red-600 hover:bg-red-700 text-white px-8 py-3.5 rounded-2xl font-black text-base shadow-lg shadow-red-500/25 flex items-center gap-3 cursor-pointer transition-all"
               >
                 <Square className="w-5 h-5 fill-white" />
-                Stop & Analyze Voice
+                Stop
+              </motion.button>
+            </div>
+          )}
+
+          {recordingState === "recorded" && (
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                type="button"
+                onClick={handleRetryBeforeAnalyze}
+                className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-7 py-3.5 rounded-2xl font-bold text-base shadow-sm flex items-center gap-2.5 cursor-pointer transition-all"
+              >
+                <RotateCcw className="w-5 h-5" />
+                Retry
+              </motion.button>
+
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                type="button"
+                onClick={analyzeRecording}
+                className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white px-8 py-3.5 rounded-2xl font-black text-base shadow-xl shadow-orange-500/25 border-b-4 border-orange-700 flex items-center gap-2.5 cursor-pointer transition-all"
+              >
+                <Sparkles className="w-5 h-5" />
+                Analyze
               </motion.button>
             </div>
           )}
