@@ -42,6 +42,7 @@ const menus = [
     text: "text-orange-700",
     dot: "bg-orange-500",
   },
+
   {
     name: "Conversation Lab",
     href: "/dashboard/conversation-lab",
@@ -52,6 +53,7 @@ const menus = [
     text: "text-[#800020]",
     dot: "bg-[#800020]",
   },
+
   // Assessment is hidden until its page/service is pushed to this branch —
   // the route exists locally but not yet on test-dev, so linking to it here
   // would 404. Re-add once src/app/dashboard/assessment and
@@ -183,8 +185,8 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
       const firstCourse = availableCourses[0];
       router.push(
         `/dashboard/course/${firstCourse._id}?courseId=${firstCourse._id}&courseName=${encodeURIComponent(
-          firstCourse.course_name
-        )}`
+          firstCourse.course_name,
+        )}`,
       );
     } else {
       router.push("/dashboard/topics");
@@ -229,15 +231,21 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
       ===================================================== */}
       <div className="relative z-10">
         {/* Brand Header */}
-        <div className={`flex items-center ${isOpen ? "gap-3 px-2" : "justify-center"} mb-10`}>
+        <div
+          className={`flex items-center ${isOpen ? "gap-3 px-2" : "justify-center"} mb-10`}
+        >
           <div className="bg-gradient-to-br from-amber-500 to-orange-500 p-2.5 rounded-xl text-white shadow-lg shadow-amber-500/20">
             <FaGraduationCap />
           </div>
 
           {isOpen && (
             <div>
-              <h2 className="text-xl font-black text-slate-800">Uttirna DigiLabs</h2>
-              <p className="text-xs uppercase font-bold text-slate-400">AI Learning Platform</p>
+              <h2 className="text-xl font-black text-slate-800">
+                Uttirna DigiLabs
+              </h2>
+              <p className="text-xs uppercase font-bold text-slate-400">
+                AI Learning Platform
+              </p>
             </div>
           )}
         </div>
@@ -269,7 +277,11 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
             // =========================
             if (item.action === "logout") {
               return (
-                <motion.div key={item.name} whileHover={{ x: isOpen ? 4 : 0, scale: 1.02 }} transition={{ duration: 0.2 }}>
+                <motion.div
+                  key={item.name}
+                  whileHover={{ x: isOpen ? 4 : 0, scale: 1.02 }}
+                  transition={{ duration: 0.2 }}
+                >
                   <button
                     onClick={() => setShowLogoutModal(true)}
                     title={!isOpen ? "Logout" : undefined}
@@ -277,7 +289,11 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                     ${isOpen ? "px-3 py-3 gap-3" : "justify-center py-3"}`}
                   >
                     {iconBox}
-                    {isOpen && <span className="relative z-10 text-sm font-bold text-slate-700">Logout</span>}
+                    {isOpen && (
+                      <span className="relative z-10 text-sm font-bold text-slate-700">
+                        Logout
+                      </span>
+                    )}
                   </button>
                 </motion.div>
               );
@@ -311,7 +327,9 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                 <div
                   key={item.name}
                   className="relative"
-                  onMouseEnter={() => !isOpen && setHoveredMenu("Learning Journey")}
+                  onMouseEnter={() =>
+                    !isOpen && setHoveredMenu("Learning Journey")
+                  }
                   onMouseLeave={() => !isOpen && setHoveredMenu(null)}
                 >
                   <button
@@ -340,7 +358,9 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                         <span className="relative z-10 flex-1 text-left text-sm font-bold text-slate-700">
                           Learning Journey
                         </span>
-                        <span className="relative z-10 text-xs text-slate-400">{openLearning ? "▲" : "▼"}</span>
+                        <span className="relative z-10 text-xs text-slate-400">
+                          {openLearning ? "▲" : "▼"}
+                        </span>
                       </>
                     )}
                   </button>
@@ -355,9 +375,13 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                         className="ml-14 mt-2 space-y-1 overflow-hidden"
                       >
                         {loadingCourses ? (
-                          <p className="text-xs text-gray-500 px-3 py-2">Loading...</p>
+                          <p className="text-xs text-gray-500 px-3 py-2">
+                            Loading...
+                          </p>
                         ) : courses.length === 0 ? (
-                          <p className="text-xs text-gray-400 px-3 py-2">No courses yet</p>
+                          <p className="text-xs text-gray-400 px-3 py-2">
+                            No courses yet
+                          </p>
                         ) : (
                           courses.map((course) => (
                             <Link
@@ -392,7 +416,9 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                         </p>
                         <div className="mt-1 space-y-1 max-h-64 overflow-y-auto">
                           {loadingCourses ? (
-                            <p className="text-xs text-gray-500 px-2 py-2">Loading...</p>
+                            <p className="text-xs text-gray-500 px-2 py-2">
+                              Loading...
+                            </p>
                           ) : courses.length === 0 ? (
                             <Link
                               href="/dashboard/topics"
@@ -453,7 +479,9 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                   {iconBox}
 
                   {isOpen && (
-                    <span className={`relative z-10 text-sm font-bold ${active ? item.text || "text-blue-700" : "text-slate-700"}`}>
+                    <span
+                      className={`relative z-10 text-sm font-bold ${active ? item.text || "text-blue-700" : "text-slate-700"}`}
+                    >
                       {item.name}
                     </span>
                   )}
@@ -508,7 +536,9 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
 
         {isOpen && (
           <div className="min-w-0">
-            <p className="text-sm font-black text-slate-800 truncate">{studentName}</p>
+            <p className="text-sm font-black text-slate-800 truncate">
+              {studentName}
+            </p>
             <p className="text-xs text-amber-600 uppercase">Premium Member</p>
           </div>
         )}

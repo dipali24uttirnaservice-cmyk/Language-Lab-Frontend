@@ -75,6 +75,20 @@ function InteractiveStudioContent() {
   const courseName = searchParams.get("courseName");
   const topicId = searchParams.get("topicId");
   const topicName = searchParams.get("topicName");
+  const taskId = searchParams.get("taskId");
+
+  const handleBackToTopicTasks = () => {
+    const params = new URLSearchParams();
+    if (courseId) params.set("courseId", courseId);
+    if (courseName) params.set("courseName", courseName);
+    params.set("type", "interactive_learning");
+    if (topicName) params.set("topicName", topicName);
+    if (topicId) {
+      router.push(`/dashboard/topics/${topicId}?${params.toString()}`);
+    } else {
+      router.push(`/dashboard/topics?${params.toString()}`);
+    }
+  };
 
   // =========================
   // TASK LIST & CURRENT INDEX
@@ -89,7 +103,7 @@ function InteractiveStudioContent() {
   // =========================
   // RECORDING & AUDIO STATE
   // =========================
-  const [recordingState, setRecordingState] = useState("idle"); // "idle" | "recording" | "analyzing" | "evaluated"
+  const [recordingState, setRecordingState] = useState("idle"); // "idle" | "recording" | "recorded" | "analyzing" | "evaluated"
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [audioBlob, setAudioBlob] = useState(null);
   const [localAudioUrl, setLocalAudioUrl] = useState(null);
@@ -150,10 +164,16 @@ function InteractiveStudioContent() {
         const list = res.data?.data?.tasks || [];
         setTasks(list);
 
+        let initialIndex = 0;
+        if (taskId) {
+          const foundIdx = list.findIndex((t) => String(t._id) === String(taskId));
+          if (foundIdx !== -1) initialIndex = foundIdx;
+        }
+        setCurrentIndex(initialIndex);
+
         if (list.length > 0) {
-          // If the task was previously attempted, initialize attempts
-          const first = list[0];
-          setAttemptsUsed(first.user_attempts ? first.user_attempts + 1 : 1);
+          const activeTask = list[initialIndex] || list[0];
+          setAttemptsUsed(activeTask.user_attempts ? activeTask.user_attempts + 1 : 1);
         }
       } catch (err) {
         console.error("[InteractiveStudio] Fetch error:", err);
@@ -360,7 +380,7 @@ function InteractiveStudioContent() {
     }
   };
 
-  const stopRecordingAndEvaluate = async () => {
+  const stopRecording = () => {
     if (teleprompterIntervalRef.current) {
       clearInterval(teleprompterIntervalRef.current);
       teleprompterIntervalRef.current = null;
@@ -414,12 +434,17 @@ function InteractiveStudioContent() {
     const wavUrl = URL.createObjectURL(wavBlob);
     setAudioBlob(wavBlob);
     setLocalAudioUrl(wavUrl);
+    setRecordingState("recorded");
+  };
+
+  const analyzeRecording = async () => {
+    if (!audioBlob || !currentTask) return;
     setRecordingState("analyzing");
 
     // Send to Vosk Evaluation API
     try {
       const formData = new FormData();
-      formData.append("interactiveAudio", wavBlob, `attempt_${Date.now()}.wav`);
+      formData.append("interactiveAudio", audioBlob, `attempt_${Date.now()}.wav`);
 
       const res = await interactiveLearningApi.evaluateSpeech(
         currentTask._id,
@@ -431,7 +456,7 @@ function InteractiveStudioContent() {
       setRecordingState("evaluated");
     } catch (err) {
       console.error("[VoskEvaluationError]", err);
-      setRecordingState("idle");
+      setRecordingState("recorded");
       setStatusData({
         open: true,
         type: "error",
@@ -441,6 +466,15 @@ function InteractiveStudioContent() {
           "Vosk speech analysis could not process the audio. Please try speaking again.",
       });
     }
+  };
+
+  const handleRetryBeforeAnalyze = () => {
+    stopPacer();
+    setAudioBlob(null);
+    if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
+    setLocalAudioUrl(null);
+    setRecordingState("idle");
+    setRecordingDuration(0);
   };
 
   const stopRecordingImmediate = () => {
@@ -588,7 +622,7 @@ function InteractiveStudioContent() {
           </p>
         </div>
         <button
-          onClick={() => router.back()}
+          onClick={handleBackToTopicTasks}
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition-all cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" /> Go Back
@@ -615,10 +649,10 @@ function InteractiveStudioContent() {
           </p>
         </div>
         <button
-          onClick={() => router.push(`/dashboard/topics?courseId=${courseId}&courseName=${courseName || ""}`)}
+          onClick={handleBackToTopicTasks}
           className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-black text-sm shadow-lg shadow-orange-500/25 transition-all cursor-pointer"
         >
-          Return to Learning Journey <ChevronRight className="w-4 h-4" />
+          Return to Topic Tasks <ChevronRight className="w-4 h-4" />
         </button>
       </div>
     );
@@ -633,10 +667,10 @@ function InteractiveStudioContent() {
       {/* ================= NAVIGATION BREADCRUMB ================= */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <button
-          onClick={() => router.back()}
+          onClick={handleBackToTopicTasks}
           className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-orange-600 transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Topics
+          <ArrowLeft className="w-4 h-4" /> Back to Topic Tasks
         </button>
 
         {/* Task Counter Badge */}
@@ -976,11 +1010,37 @@ function InteractiveStudioContent() {
               <motion.button
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={stopRecordingAndEvaluate}
+                onClick={stopRecording}
                 className="bg-red-600 hover:bg-red-700 text-white px-8 py-3.5 rounded-2xl font-black text-base shadow-lg shadow-red-500/25 flex items-center gap-3 cursor-pointer transition-all"
               >
                 <Square className="w-5 h-5 fill-white" />
-                Stop & Analyze Voice
+                Stop
+              </motion.button>
+            </div>
+          )}
+
+          {recordingState === "recorded" && (
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                type="button"
+                onClick={handleRetryBeforeAnalyze}
+                className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-7 py-3.5 rounded-2xl font-bold text-base shadow-sm flex items-center gap-2.5 cursor-pointer transition-all"
+              >
+                <RotateCcw className="w-5 h-5" />
+                Retry
+              </motion.button>
+
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                type="button"
+                onClick={analyzeRecording}
+                className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white px-8 py-3.5 rounded-2xl font-black text-base shadow-xl shadow-orange-500/25 border-b-4 border-orange-700 flex items-center gap-2.5 cursor-pointer transition-all"
+              >
+                <Sparkles className="w-5 h-5" />
+                Analyze
               </motion.button>
             </div>
           )}
