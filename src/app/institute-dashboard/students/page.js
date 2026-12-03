@@ -533,27 +533,6 @@ function StudentsPageContent() {
   };
   return (
     <div>
-      {isFaculty && (
-        <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50 to-orange-100/50 border border-orange-200/80 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white shadow-md shadow-orange-500/20">
-              <GraduationCap size={20} />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-800">
-                Faculty Student Roster
-              </h3>
-              <p className="text-xs text-slate-500">
-                Viewing students enrolled in your assigned classes and batches.
-              </p>
-            </div>
-          </div>
-          <span className="self-start sm:self-auto text-xs font-bold px-3 py-1 rounded-full bg-orange-100 text-orange-700 border border-orange-200">
-            Assigned Batches Only
-          </span>
-        </div>
-      )}
-
       <DataTable
         title={isFaculty ? "My Students" : "Students"}
         columns={columns}
