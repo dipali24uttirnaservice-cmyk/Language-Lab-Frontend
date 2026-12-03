@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import LogoutModal from "@/app/components/molecules/LogoutModal";
 import InstituteSidebar from "@/app/components/organisms/InstituteSidebar";
 import InstituteNavbar from "@/app/components/organisms/InstituteNavbar";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import { logoutUser } from "@/services/auth/logoutApi";
 import { useAuth } from "@/context/AuthContext";
 import { profileApi } from "@/services/institute/profileApi";
@@ -19,11 +18,18 @@ export default function InstituteDashboardLayoutClient({
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const isLoggingOutRef = useRef(false);
 
   const router = useRouter();
   const { user, setUser, role: authRole, setRole, logout } = useAuth();
 
   useEffect(() => {
+    const token = Cookies.get("token");
+    if (isLoggingOutRef.current || !token) {
+      router.replace("/login");
+      return;
+    }
+
     const role = Cookies.get("role") || initialRole;
 
     if (role !== "institute" && role !== "faculty") {
@@ -82,17 +88,16 @@ export default function InstituteDashboardLayoutClient({
   }, [user, router, setUser, authRole, setRole, initialRole, initialUser]);
 
   const handleLogout = async () => {
+    isLoggingOutRef.current = true;
     try {
       await logoutUser();
     } catch (error) {
       console.error("Logout API Error:", error);
     } finally {
-      if (logout) logout();
       Cookies.remove("token");
       Cookies.remove("role");
       Cookies.remove("userData");
-
-      setShowLogoutModal(false);
+      if (logout) logout();
 
       router.replace("/login");
     }

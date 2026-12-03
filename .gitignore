@@ -39,3 +39,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+playwright.config.js
+tests/example.spec.js
+tests/home.spec.js
+.gitignore
+.gitignore
+tests/institute-login.spec.js
+tests/institute-e2e-journey.spec.js
+D:\code drift\language lab\Language-Lab-Frontend\tests
