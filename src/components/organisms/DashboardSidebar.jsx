@@ -199,30 +199,25 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
       ${isOpen ? "w-72 p-6" : "w-24 p-3"}`}
     >
       {/* =====================================================
-          PREMIUM 3D ANIMATED BACKGROUND
+          STATIC SUBTLE BACKGROUND
       ===================================================== */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-white via-slate-50 to-white" />
-
-        <motion.div
-          animate={{ y: [0, -25, 0], x: [0, 15, 0], rotate: [0, 180, 360] }}
-          transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-          className="absolute -top-20 -right-16 h-56 w-56 rounded-full bg-gradient-to-br from-amber-300/20 to-orange-400/10 blur-3xl"
+        <div
+          className="absolute -top-20 -right-16 h-56 w-56 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(251, 191, 36, 0.14) 0%, rgba(251, 146, 60, 0.05) 55%, transparent 75%)",
+          }}
         />
-
-        <motion.div
-          animate={{ y: [0, 20, 0], x: [0, -20, 0], rotate: [360, 180, 0] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-0 -left-20 h-52 w-52 rounded-full bg-gradient-to-br from-emerald-300/20 to-teal-400/10 blur-3xl"
+        <div
+          className="absolute bottom-0 -left-20 h-52 w-52 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(110, 231, 183, 0.14) 0%, rgba(45, 212, 191, 0.05) 55%, transparent 75%)",
+          }}
         />
-
-        <motion.div
-          animate={{ rotate: [0, 360] }}
-          transition={{ duration: 35, repeat: Infinity, ease: "linear" }}
-          className="absolute top-40 -right-24 h-72 w-72 rounded-full border border-amber-200/30"
-        />
-
-        <div className="absolute top-0 left-0 h-full w-24 bg-gradient-to-r from-white/50 via-white/10 to-transparent blur-md" />
+        <div className="absolute top-40 -right-24 h-72 w-72 rounded-full border border-amber-200/30" />
         <div className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-amber-300/40 to-transparent" />
       </div>
 

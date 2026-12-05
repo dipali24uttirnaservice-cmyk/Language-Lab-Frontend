@@ -18,6 +18,7 @@ import Image from "next/image";
 
 import { logoutUser } from "@/services/auth/logoutApi";
 import { taskApi } from "@/services/task/taskApi";
+import { interactiveLearningApi } from "@/services/interactiveLearning/interactiveLearningApi";
 import { practicalManualDetail } from "@/services/practical-Manual/page.jsx";
 import { courseApi } from "@/services/course/courseApi";
 import { notificationApi } from "@/services/notification/notificationApi";
@@ -36,6 +37,10 @@ const ID_RESOLVERS = {
   },
   "practical-manual": {
     fetch: (id) => practicalManualDetail(id),
+    getTitle: (res) => (res.data?.data || res.data)?.title,
+  },
+  "interactive-learning": {
+    fetch: (id) => interactiveLearningApi.getTaskById(id),
     getTitle: (res) => (res.data?.data || res.data)?.title,
   },
   // No get-course-by-id endpoint for the institute role — reuse the
@@ -76,6 +81,7 @@ export default function InstituteNavbar({
   useEffect(() => {
     let isMounted = true;
     const fetchUnread = async () => {
+      if (!Cookies.get("token")) return;
       try {
         const res = await notificationApi.getUnreadCount();
         if (isMounted && res.data?.success) {

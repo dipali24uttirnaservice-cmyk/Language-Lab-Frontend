@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { courseApi } from "@/services/course/courseApi";
@@ -21,7 +21,6 @@ import {
 
 export default function LearningModules({ courseId, courseName }) {
   const router = useRouter();
-  const canvasRef = useRef(null);
   const [moduleCounts, setModuleCounts] = useState({});
   const [countsLoading, setCountsLoading] = useState(true);
 
@@ -32,7 +31,10 @@ export default function LearningModules({ courseId, courseName }) {
         const res = await courseApi.getModuleCount(courseId);
         // API → { success: true, data: { module_counts: { video, audio, text, vocabulary, exercise } } }
         const counts = res.data?.data?.module_counts || {};
-        console.log(`[ModuleCount] GET /module/course/${courseId}/count ->`, counts);
+        console.log(
+          `[ModuleCount] GET /module/course/${courseId}/count ->`,
+          counts,
+        );
         // Merge instead of replacing — the Task/Practical Manual effect
         // below sets its own counts independently (and can resolve first),
         // so overwriting the whole object here was wiping those two out
@@ -89,125 +91,13 @@ export default function LearningModules({ courseId, courseName }) {
       })
       .catch((err) => {
         if (err?.response?.status !== 401) {
-          console.error("[InteractiveLearningCount] Failed:", err?.response?.status);
+          console.error(
+            "[InteractiveLearningCount] Failed:",
+            err?.response?.status,
+          );
         }
       });
   }, [courseId]);
-
-  // 3D Floating Network Mesh Canvas Background Animation
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animationFrameId;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const particles = [];
-    const particleCount = 45;
-    const colors = ["#3b82f6", "#10b981", "#f97316", "#8b5cf6", "#ec4899","#06b6d4"];
-
-    let mouse = { x: -1000, y: -1000 };
-
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        z: Math.random() * 300 + 100, // Depth metric
-        vx: (Math.random() - 0.5) * 0.6,
-        vy: (Math.random() - 0.5) * 0.6,
-        radius: Math.random() * 2.5 + 1.5,
-        color: colors[i % colors.length],
-      });
-    }
-
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-
-    const handleMouseMove = (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    };
-
-    const handleMouseLeave = () => {
-      mouse.x = -1000;
-      mouse.y = -1000;
-    };
-
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseleave", handleMouseLeave);
-
-    const animate = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      // Loop through nodes to process deep math projections
-      particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-
-        // Boundaries bounce
-        if (p.x < 0 || p.x > width) p.vx *= -1;
-        if (p.y < 0 || p.y > height) p.vy *= -1;
-
-        // Interactive mouse gravity pull
-        const dx = mouse.x - p.x;
-        const dy = mouse.y - p.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 180) {
-          p.x += (dx / dist) * 0.4;
-          p.y += (dy / dist) * 0.4;
-        }
-
-        // Projecting pseudo 3D sizing using depth logic
-        const scale = 200 / p.z;
-        const finalRadius = p.radius * scale;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, finalRadius, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = Math.min(1, scale * 0.4);
-        ctx.fill();
-
-      });
-
-      // Connect proximal nodes to generate structural 3D web geometry
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const p1 = particles[i];
-          const p2 = particles[j];
-          const dx = p1.x - p2.x;
-          const dy = p1.y - p2.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < 130) {
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(226, 232, 240, ${0.15 * (1 - dist / 130)})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
-        }
-      }
-
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, []);
 
   const modules = [
     {
@@ -251,13 +141,13 @@ export default function LearningModules({ courseId, courseName }) {
       description: "Learn new words",
     },
     {
-    title: "Practical Manual",
-    type: "practical_manual", // Match this key with your backend API response
-    icon: FileSpreadsheet,
-    color: "from-cyan-500 to-teal-600",
-    shadowColor: "rgba(6, 182, 212, 0.25)",
-    description: "Access hands-on lab guides",
-  },
+      title: "Practical Manual",
+      type: "practical_manual", // Match this key with your backend API response
+      icon: FileSpreadsheet,
+      color: "from-cyan-500 to-teal-600",
+      shadowColor: "rgba(6, 182, 212, 0.25)",
+      description: "Access hands-on lab guides",
+    },
     {
       title: "Task",
       type: "task",
@@ -278,14 +168,16 @@ export default function LearningModules({ courseId, courseName }) {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-indigo-50/20 to-slate-50 text-slate-800 font-sans antialiased">
-      {/* 3D Render Canvas Layer */}
-      <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none z-0" />
-
-      {/* Decorative Blur Background Points */}
-      <div className="absolute bottom-[-10%] right-[-10%] w-[700px] h-[700px] rounded-full bg-indigo-400/10 blur-[160px] pointer-events-none" />
+      {/* Decorative Background Accent */}
+      <div
+        className="absolute bottom-[-10%] right-[-10%] w-[700px] h-[700px] rounded-full pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(129, 140, 248, 0.12) 0%, transparent 70%)",
+        }}
+      />
 
       <div className="max-w-7xl mx-auto px-6 py-12 relative z-10 space-y-12">
-
         {/* CARDS GRID SYSTEM */}
         <motion.div
           initial="hidden"
@@ -294,10 +186,10 @@ export default function LearningModules({ courseId, courseName }) {
             hidden: { opacity: 0 },
             visible: {
               opacity: 1,
-              transition: { staggerChildren: 0.08 }
-            }
+              transition: { staggerChildren: 0.08 },
+            },
           }}
-         className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6"
+          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6"
         >
           {modules.map((module) => {
             const Icon = module.icon;
@@ -307,12 +199,16 @@ export default function LearningModules({ courseId, courseName }) {
                 key={module.type}
                 variants={{
                   hidden: { opacity: 0, y: 30 },
-                  visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100 } }
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    transition: { type: "spring", stiffness: 100 },
+                  },
                 }}
                 whileHover={{
                   y: -10,
                   scale: 1.03,
-                  boxShadow: `0 20px 30px -10px ${module.shadowColor}, 0 1px 3px 0 rgba(0,0,0,0.05)`
+                  boxShadow: `0 20px 30px -10px ${module.shadowColor}, 0 1px 3px 0 rgba(0,0,0,0.05)`,
                 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => {
@@ -358,15 +254,19 @@ export default function LearningModules({ courseId, courseName }) {
                 </div>
 
                 <div className="mt-6 flex justify-end">
-                  <div className={`h-8 w-8 rounded-full bg-slate-50 group-hover:bg-gradient-to-br ${module.color} flex items-center justify-center text-slate-400 group-hover:text-white border border-slate-100 transition-all duration-300 shadow-sm`}>
-                    <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                  <div
+                    className={`h-8 w-8 rounded-full bg-slate-50 group-hover:bg-gradient-to-br ${module.color} flex items-center justify-center text-slate-400 group-hover:text-white border border-slate-100 transition-all duration-300 shadow-sm`}
+                  >
+                    <ChevronRight
+                      size={16}
+                      className="group-hover:translate-x-0.5 transition-transform"
+                    />
                   </div>
                 </div>
               </motion.div>
             );
           })}
         </motion.div>
-
       </div>
     </div>
   );

@@ -115,99 +115,28 @@ return (
       <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-amber-50" />
 
       {/* Top Left Orb */}
-      <motion.div
-        animate={{
-          y: [0, -30, 0],
-          x: [0, 20, 0],
+      <div
+        className="absolute -top-32 -left-32 h-[350px] w-[350px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(251, 146, 60, 0.22) 0%, rgba(252, 211, 77, 0.1) 55%, transparent 75%)",
         }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-        }}
-        className="
-          absolute
-          -top-32
-          -left-32
-          h-[350px]
-          w-[350px]
-          rounded-full
-          bg-gradient-to-br
-          from-orange-400/30
-          to-amber-300/20
-          blur-3xl
-        "
       />
 
       {/* Bottom Right Orb */}
-      <motion.div
-        animate={{
-          y: [0, 30, 0],
-          x: [0, -20, 0],
+      <div
+        className="absolute bottom-0 right-0 h-[400px] w-[400px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(253, 186, 116, 0.18) 0%, rgba(253, 224, 71, 0.08) 55%, transparent 75%)",
         }}
-        transition={{
-          duration: 12,
-          repeat: Infinity,
-        }}
-        className="
-          absolute
-          bottom-0
-          right-0
-          h-[400px]
-          w-[400px]
-          rounded-full
-          bg-gradient-to-br
-          from-orange-300/20
-          to-yellow-300/20
-          blur-3xl
-        "
       />
 
-      {/* Floating Sphere */}
-      <motion.div
-        animate={{
-          y: [0, -25, 0],
-          rotate: [0, 360],
-        }}
-        transition={{
-          duration: 12,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-        className="
-          absolute
-          top-20
-          right-44
-          h-16
-          w-16
-          rounded-full
-          bg-gradient-to-br
-          from-orange-500
-          to-amber-400
-          shadow-xl
-        "
-      />
+      {/* Static Sphere */}
+      <div className="absolute top-20 right-44 h-16 w-16 rounded-full bg-gradient-to-br from-orange-500 to-amber-400 shadow-xl opacity-80" />
 
-      {/* Rotating Ring */}
-      <motion.div
-        animate={{
-          rotate: [0, 360],
-        }}
-        transition={{
-          duration: 25,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-        className="
-          absolute
-          top-10
-          right-10
-          h-48
-          w-48
-          rounded-full
-          border-[16px]
-          border-orange-300/50
-        "
-      />
+      {/* Static Ring */}
+      <div className="absolute top-10 right-10 h-48 w-48 rounded-full border-[16px] border-orange-300/50" />
 
       {/* Decorative Grid */}
       <div
