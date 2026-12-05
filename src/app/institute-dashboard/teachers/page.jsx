@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useCallback } from "react";
+import { createPortal } from "react-dom";
 import Cookies from "js-cookie";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -138,7 +139,10 @@ export default function TeachersPage() {
         }
       }
       setTeachers(DEFAULT_TEACHERS);
-      localStorage.setItem("prototype_teachers", JSON.stringify(DEFAULT_TEACHERS));
+      localStorage.setItem(
+        "prototype_teachers",
+        JSON.stringify(DEFAULT_TEACHERS),
+      );
     } finally {
       setLoading(false);
     }
@@ -157,11 +161,19 @@ export default function TeachersPage() {
         if (courses.length > 0) {
           setAvailableCourses(courses.map((c) => c.course_name));
         } else {
-          setAvailableCourses(["COMMUNICATION SKILLS", "PROFESSIONAL ENGLISH", "APPLIED PHONETICS"]);
+          setAvailableCourses([
+            "COMMUNICATION SKILLS",
+            "PROFESSIONAL ENGLISH",
+            "APPLIED PHONETICS",
+          ]);
         }
       })
       .catch(() => {
-        setAvailableCourses(["COMMUNICATION SKILLS", "PROFESSIONAL ENGLISH", "APPLIED PHONETICS"]);
+        setAvailableCourses([
+          "COMMUNICATION SKILLS",
+          "PROFESSIONAL ENGLISH",
+          "APPLIED PHONETICS",
+        ]);
       });
 
     // Fetch Departments & Batches dynamically from backend APIs
@@ -247,11 +259,11 @@ export default function TeachersPage() {
         (c) =>
           c._id === courseIdentifier ||
           c.course_code === courseIdentifier ||
-          c.course_name?.toLowerCase() === courseIdentifier.toLowerCase()
+          c.course_name?.toLowerCase() === courseIdentifier.toLowerCase(),
       );
       return found?.course_name || courseIdentifier;
     },
-    [rawCourses]
+    [rawCourses],
   );
 
   // Flow Step 2: Calculate departments offering/enrolled in the selected course(s)
@@ -260,15 +272,19 @@ export default function TeachersPage() {
       return [];
     }
     const selectedCourseIdentifiers = new Set(
-      assignData.assigned_courses.map((c) => c.toString().toLowerCase().trim())
+      assignData.assigned_courses.map((c) => c.toString().toLowerCase().trim()),
     );
 
     // Include matching rawCourse IDs and codes for selected courses
     rawCourses.forEach((rc) => {
       const cName = (rc.course_name || "").toLowerCase().trim();
       const cCode = (rc.course_code || "").toLowerCase().trim();
-      if (selectedCourseIdentifiers.has(cName) || selectedCourseIdentifiers.has(cCode)) {
-        if (rc._id) selectedCourseIdentifiers.add(rc._id.toString().toLowerCase().trim());
+      if (
+        selectedCourseIdentifiers.has(cName) ||
+        selectedCourseIdentifiers.has(cCode)
+      ) {
+        if (rc._id)
+          selectedCourseIdentifiers.add(rc._id.toString().toLowerCase().trim());
       }
     });
 
@@ -277,11 +293,16 @@ export default function TeachersPage() {
       const studentCourses = student.purchased_courses || [];
       const hasCourse = studentCourses.some((c) => {
         const id = (c?._id || c || "").toString().toLowerCase().trim();
-        const name = (c?.course_name || c?.course_code || "").toString().toLowerCase().trim();
+        const name = (c?.course_name || c?.course_code || "")
+          .toString()
+          .toLowerCase()
+          .trim();
         const resolvedCourse = rawCourses.find(
-          (rc) => rc._id?.toString().toLowerCase().trim() === id
+          (rc) => rc._id?.toString().toLowerCase().trim() === id,
         );
-        const resolvedName = (resolvedCourse?.course_name || "").toLowerCase().trim();
+        const resolvedName = (resolvedCourse?.course_name || "")
+          .toLowerCase()
+          .trim();
 
         return (
           selectedCourseIdentifiers.has(id) ||
@@ -301,7 +322,7 @@ export default function TeachersPage() {
   const displayDepartments = useMemo(() => {
     if (courseLinkedDepartments.length > 0) {
       const remaining = availableDepartments.filter(
-        (d) => !courseLinkedDepartments.includes(d)
+        (d) => !courseLinkedDepartments.includes(d),
       );
       return [...courseLinkedDepartments, ...remaining];
     }
@@ -371,7 +392,9 @@ export default function TeachersPage() {
   // Clean up selected batches if their department is no longer selected
   useEffect(() => {
     if (assignData.assigned_batches.length === 0) return;
-    const validKeys = new Set(activeBatches.map((b) => `${b.department}__${b.batch}`));
+    const validKeys = new Set(
+      activeBatches.map((b) => `${b.department}__${b.batch}`),
+    );
     const cleaned = assignData.assigned_batches.filter((b) => {
       if (typeof b === "object" && b !== null) {
         const d = b.department || b.segment;
@@ -399,8 +422,12 @@ export default function TeachersPage() {
   const stats = useMemo(() => {
     const totalFaculty = teachers.length;
     const activeAccounts = teachers.filter((t) => t.status === "active").length;
-    const allDepts = new Set(teachers.flatMap((t) => t.assigned_departments || []));
-    const allCourses = new Set(teachers.flatMap((t) => t.assigned_courses || []));
+    const allDepts = new Set(
+      teachers.flatMap((t) => t.assigned_departments || []),
+    );
+    const allCourses = new Set(
+      teachers.flatMap((t) => t.assigned_courses || []),
+    );
 
     return {
       totalFaculty,
@@ -419,8 +446,12 @@ export default function TeachersPage() {
         t.full_name?.toLowerCase().includes(keyword) ||
         t.email?.toLowerCase().includes(keyword) ||
         t.phone?.toLowerCase().includes(keyword) ||
-        (t.assigned_departments || []).some((d) => d.toLowerCase().includes(keyword)) ||
-        (t.assigned_courses || []).some((c) => c.toLowerCase().includes(keyword));
+        (t.assigned_departments || []).some((d) =>
+          d.toLowerCase().includes(keyword),
+        ) ||
+        (t.assigned_courses || []).some((c) =>
+          c.toLowerCase().includes(keyword),
+        );
 
       const matchesStatus =
         statusFilter === "all" ||
@@ -433,7 +464,8 @@ export default function TeachersPage() {
 
   // Generate strong random password
   const generatePassword = () => {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
+    const chars =
+      "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
     let pwd = "Fac@";
     for (let i = 0; i < 6; i++) {
       pwd += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -525,7 +557,7 @@ export default function TeachersPage() {
       const exists = isBatchSelectedInScope(
         prev.assigned_batches,
         targetDept,
-        targetBatch
+        targetBatch,
       );
 
       const nextBatches = exists
@@ -591,7 +623,7 @@ export default function TeachersPage() {
       if (response?.data?.success) {
         const updatedTeacher = response.data.data;
         const updated = teachers.map((t) =>
-          t._id === assignTeacherId ? updatedTeacher : t
+          t._id === assignTeacherId ? updatedTeacher : t,
         );
         updateTeachersState(updated);
         // Clear assignment modal state
@@ -605,7 +637,9 @@ export default function TeachersPage() {
       }
     } catch (err) {
       console.error("Failed to assign batches:", err);
-      alert(err?.response?.data?.message || "Failed to update batch assignment.");
+      alert(
+        err?.response?.data?.message || "Failed to update batch assignment.",
+      );
     } finally {
       setAssignSaving(false);
     }
@@ -638,8 +672,7 @@ export default function TeachersPage() {
       const raw = Cookies.get("userData");
       if (raw) {
         const parsed = JSON.parse(raw);
-        currentInstituteEmail =
-          parsed?.institute?.email || parsed?.user?.email;
+        currentInstituteEmail = parsed?.institute?.email || parsed?.user?.email;
       }
     } catch {}
 
@@ -647,7 +680,9 @@ export default function TeachersPage() {
       currentInstituteEmail &&
       trimmedEmail === currentInstituteEmail.toLowerCase()
     ) {
-      alert("Cannot use the institute administrator email for a faculty account.");
+      alert(
+        "Cannot use the institute administrator email for a faculty account.",
+      );
       return;
     }
 
@@ -666,11 +701,16 @@ export default function TeachersPage() {
         payload.password = formData.password.trim();
       }
 
-      const response = await facultyApi.updateTeacher(selectedTeacher._id, payload);
+      const response = await facultyApi.updateTeacher(
+        selectedTeacher._id,
+        payload,
+      );
 
       if (response?.data?.success) {
         const updatedTeacher = response.data.data;
-        const updated = teachers.map((t) => (t._id === selectedTeacher._id ? updatedTeacher : t));
+        const updated = teachers.map((t) =>
+          t._id === selectedTeacher._id ? updatedTeacher : t,
+        );
         updateTeachersState(updated);
         setShowEditModal(false);
         return;
@@ -688,7 +728,7 @@ export default function TeachersPage() {
       if (response?.data?.success) {
         const updatedTeacher = response.data.data;
         const updated = teachers.map((t) =>
-          t._id === teacher._id ? updatedTeacher : t
+          t._id === teacher._id ? updatedTeacher : t,
         );
         updateTeachersState(updated);
       }
@@ -791,9 +831,17 @@ export default function TeachersPage() {
   // Toggle batch selection in form
   const toggleBatch = (item) => {
     setFormData((prev) => {
-      const targetDept = typeof item === "object" && item !== null ? item.department : "";
-      const targetBatch = typeof item === "object" && item !== null ? Number(item.batch) : Number(item);
-      const exists = isBatchSelectedInScope(prev.assigned_batches, targetDept, targetBatch);
+      const targetDept =
+        typeof item === "object" && item !== null ? item.department : "";
+      const targetBatch =
+        typeof item === "object" && item !== null
+          ? Number(item.batch)
+          : Number(item);
+      const exists = isBatchSelectedInScope(
+        prev.assigned_batches,
+        targetDept,
+        targetBatch,
+      );
 
       const nextBatches = exists
         ? prev.assigned_batches.filter((b) => {
@@ -833,14 +881,15 @@ export default function TeachersPage() {
 
   return (
     <div className="space-y-6">
-      {/* ── Top Header Section (Matching Screenshot) ─────────────────────────── */}
+      {/* ── Top Header Section ─────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black text-slate-900 tracking-tight">
             Faculty Management
           </h1>
           <p className="text-sm font-medium text-slate-500 mt-1">
-            Register teachers, auto-generate access credentials, and assign departmental scope.
+            Register teachers, auto-generate access credentials, and assign
+            departmental scope.
           </p>
         </div>
 
@@ -864,7 +913,7 @@ export default function TeachersPage() {
         </div>
       </div>
 
-      {/* ── 4 Metric KPI Cards (Matching Screenshot) ─────────────────────────── */}
+      {/* ── 4 Metric KPI Cards ─────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -903,7 +952,7 @@ export default function TeachersPage() {
         </div>
       </div>
 
-      {/* ── Search & Filter Controls (Matching Screenshot) ────────────────────── */}
+      {/* ── Search & Filter Controls ────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">
           <Search
@@ -940,7 +989,7 @@ export default function TeachersPage() {
         </div>
       </div>
 
-      {/* ── Faculty Data Table (Matching Screenshot) ─────────────────────────── */}
+      {/* ── Faculty Data Table ─────────────────────────── */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -962,7 +1011,9 @@ export default function TeachersPage() {
                   <td colSpan={7} className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <div className="h-8 w-8 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
-                      <span className="text-xs font-semibold">Loading faculty members...</span>
+                      <span className="text-xs font-semibold">
+                        Loading faculty members...
+                      </span>
                     </div>
                   </td>
                 </tr>
@@ -973,7 +1024,9 @@ export default function TeachersPage() {
                       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500 mx-auto">
                         <Users size={24} />
                       </div>
-                      <h3 className="text-base font-bold text-slate-700">No faculty members found</h3>
+                      <h3 className="text-base font-bold text-slate-700">
+                        No faculty members found
+                      </h3>
                       <p className="text-xs text-slate-400">
                         {search
                           ? "Try adjusting your search criteria."
@@ -993,7 +1046,9 @@ export default function TeachersPage() {
                 </tr>
               ) : (
                 filteredTeachers.map((teacher) => {
-                  const initial = (teacher.full_name || "T").charAt(0).toUpperCase();
+                  const initial = (teacher.full_name || "T")
+                    .charAt(0)
+                    .toUpperCase();
 
                   return (
                     <tr
@@ -1039,7 +1094,9 @@ export default function TeachersPage() {
                               </span>
                             ))
                           ) : (
-                            <span className="text-xs text-slate-400 italic">Unassigned</span>
+                            <span className="text-xs text-slate-400 italic">
+                              Unassigned
+                            </span>
                           )}
                         </div>
                       </td>
@@ -1057,7 +1114,9 @@ export default function TeachersPage() {
                               </span>
                             ))
                           ) : (
-                            <span className="text-xs text-slate-400 italic">Unassigned</span>
+                            <span className="text-xs text-slate-400 italic">
+                              Unassigned
+                            </span>
                           )}
                         </div>
                       </td>
@@ -1075,7 +1134,9 @@ export default function TeachersPage() {
                               </span>
                             ))
                           ) : (
-                            <span className="text-xs text-slate-400 italic">Unassigned</span>
+                            <span className="text-xs text-slate-400 italic">
+                              Unassigned
+                            </span>
                           )}
                         </div>
                       </td>
@@ -1101,7 +1162,9 @@ export default function TeachersPage() {
                                 : "text-slate-400"
                             }
                           >
-                            {teacher.status === "active" ? "Active" : "Inactive"}
+                            {teacher.status === "active"
+                              ? "Active"
+                              : "Inactive"}
                           </span>
                         </button>
                       </td>
@@ -1109,11 +1172,14 @@ export default function TeachersPage() {
                       {/* Last Login */}
                       <td className="py-4 px-6 text-xs text-slate-500 font-medium">
                         {teacher.last_login
-                          ? new Date(teacher.last_login).toLocaleDateString("en-GB", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })
+                          ? new Date(teacher.last_login).toLocaleDateString(
+                              "en-GB",
+                              {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )
                           : "Never"}
                       </td>
 
@@ -1177,738 +1243,891 @@ export default function TeachersPage() {
         </div>
       </div>
 
-      {/* ── MODAL: ASSIGN BATCH & DEPARTMENT ─────────────────────────────────── */}
-      <AnimatePresence>
-        {showAssignBatchModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden"
-            >
-              {/* Header */}
-              <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/25">
-                    <Layers size={22} />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-black text-slate-900 tracking-tight">
-                      Assign Batch & Scope
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                      Flow: Select Course ➔ Choose Departments ➔ Assign Batches
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowAssignBatchModal(false)}
-                  onClick={handleCloseAssignBatchModal}
-                  className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-all cursor-pointer"
-                >
-                  <X size={18} />
-                </button>
-              </div>
+      {/* ── ALL MODALS: rendered in a portal on document.body so the navbar/layout can't overlap them ── */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <>
+            {/* ── MODAL: ASSIGN BATCH & DEPARTMENT ─────────────────────────────── */}
+            <AnimatePresence>
+              {showAssignBatchModal && (
+                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: 15 }}
+                    className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-xl max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden"
+                  >
+                    {/* Header */}
+                    <div className="shrink-0 p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/25">
+                          <Layers size={22} />
+                        </div>
+                        <div>
+                          <h2 className="text-xl font-black text-slate-900 tracking-tight">
+                            Assign Batch & Scope
+                          </h2>
+                          <p className="text-xs text-slate-500 mt-0.5 font-medium">
+                            Flow: Select Course ➔ Choose Departments ➔ Assign
+                            Batches
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCloseAssignBatchModal}
+                        className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-all cursor-pointer"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
 
-              {/* Form Body */}
-              <form onSubmit={handleAssignBatchSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
-                {/* ── FACULTY SELECTOR ────────────────────────────────────── */}
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Selected Faculty Member *
-                  </label>
-                  {teachers.length === 0 ? (
-                    <p className="text-xs text-rose-500 font-semibold">
-                      No faculty members registered yet. Please register a faculty member first.
-                    </p>
-                  ) : (
-                    <select
-                      value={assignTeacherId}
-                      onChange={(e) => handleAssignTeacherSelect(e.target.value)}
-                      className="w-full px-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer shadow-sm"
+                    {/* Form Body */}
+                    <form
+                      onSubmit={handleAssignBatchSubmit}
+                      className="flex-1 min-h-0 overflow-y-auto p-6 space-y-6"
                     >
-                      <option value="">-- Select Faculty Member --</option>
-                      {teachers.map((t) => (
-                        <option key={t._id} value={t._id}>
-                          {t.full_name} ({t.email})
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-
-                {/* ── STEP 1: SELECT COURSE ────────────────────────────────── */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-amber-700 text-xs font-black">
-                        1
-                      </span>
-                      <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                        <BookOpen size={16} className="text-amber-600" />
-                        <span>Step 1: Select Course *</span>
-                      </h3>
-                    </div>
-                    {isCourseSelected && (
-                      <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60 flex items-center gap-1">
-                        <Check size={12} /> Course Selected
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-400">
-                    Choose the Language Lab subject this faculty member will instruct.
-                  </p>
-
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {availableCourses.map((course) => {
-                      const isSelected = assignData.assigned_courses.includes(course);
-                      return (
-                        <button
-                          key={course}
-                          type="button"
-                          onClick={() => toggleAssignCourse(course)}
-                          className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wide transition-all cursor-pointer flex items-center gap-1.5 ${
-                            isSelected
-                              ? "bg-amber-500 text-white shadow-md shadow-amber-500/25 ring-2 ring-amber-400/50"
-                              : "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/60"
-                          }`}
-                        >
-                          <span>{course}</span>
-                          {isSelected && <Check size={14} className="stroke-[3]" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* ── STEP 2: SELECT DEPARTMENTS (ACCORDING TO COURSE) ───────── */}
-                <div
-                  className={`space-y-3 transition-opacity duration-300 ${
-                    isCourseSelected ? "opacity-100" : "opacity-40 pointer-events-none"
-                  }`}
-                >
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-xs font-black">
-                        2
-                      </span>
-                      <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                        <Building2 size={16} className="text-indigo-600" />
-                        <span>Step 2: Select Department(s) *</span>
-                      </h3>
-                    </div>
-
-                    {isCourseSelected && (
-                      <div className="flex items-center gap-2 text-xs">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setAssignData((prev) => ({
-                              ...prev,
-                              assigned_departments: [...displayDepartments],
-                            }))
-                          }
-                          className="text-indigo-600 hover:text-indigo-800 font-bold cursor-pointer"
-                        >
-                          Select All
-                        </button>
-                        <span className="text-slate-300">|</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setAssignData((prev) => ({
-                              ...prev,
-                              assigned_departments: [],
-                            }))
-                          }
-                          className="text-slate-400 hover:text-slate-600 font-medium cursor-pointer"
-                        >
-                          Clear
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <p className="text-xs text-slate-400">
-                    {courseLinkedDepartments.length > 0
-                      ? "Departments with students taking the selected course are prioritized."
-                      : "Choose the departmental branches for this course."}
-                  </p>
-
-                  {!isCourseSelected ? (
-                    <div className="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl text-xs text-amber-800 font-medium flex items-center gap-2">
-                      <span>👈 Please select a course in Step 1 first to reveal departments.</span>
-                    </div>
-                  ) : loadingDepartments ? (
-                    <div className="flex items-center gap-2 p-3 text-xs text-slate-500 font-medium bg-slate-50 rounded-xl border border-slate-200">
-                      <RefreshCw size={14} className="animate-spin text-indigo-500" />
-                      <span>Loading dynamic departments...</span>
-                    </div>
-                  ) : displayDepartments.length === 0 ? (
-                    <div className="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl text-xs text-amber-800 font-medium">
-                      No departments found for this institute. Please ensure students have a department/segment assigned in the Students section.
-                    </div>
-                  ) : (
-                    <>
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {displayDepartments.map((dept) => {
-                          const isSelected = assignData.assigned_departments.includes(dept);
-                          const isLinked = courseLinkedDepartments.includes(dept);
-                          return (
-                            <button
-                              key={dept}
-                              type="button"
-                              onClick={() => toggleAssignDepartment(dept)}
-                              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                                isSelected
-                                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/25 ring-2 ring-indigo-400/50"
-                                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/60"
-                              }`}
-                            >
-                              <span>{dept}</span>
-                              {isLinked && !isSelected && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Enrolled students found" />
-                              )}
-                              {isSelected && <Check size={14} className="stroke-[3]" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </>
-                  )}
-                </div>
-
-                {/* ── STEP 3: SELECT BATCH (DYNAMIC FROM BACKEND) ───── */}
-                <div
-                  className={`space-y-3 transition-opacity duration-300 ${
-                    isDeptSelected ? "opacity-100" : "opacity-40 pointer-events-none"
-                  }`}
-                >
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 text-xs font-black">
-                        3
-                      </span>
-                      <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                        <GraduationCap size={16} className="text-emerald-600" />
-                        <span>Step 3: Select Batch *</span>
-                      </h3>
-                    </div>
-
-                    {isDeptSelected && activeBatches.length > 0 && (
-                      <div className="flex items-center gap-2 text-xs">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setAssignData((prev) => ({
-                              ...prev,
-                              assigned_batches: activeBatches.map((b) => ({
-                                department: b.department,
-                                batch: b.batch,
-                              })),
-                            }))
-                          }
-                          className="text-emerald-600 hover:text-emerald-800 font-bold cursor-pointer"
-                        >
-                          Select All
-                        </button>
-                        <span className="text-slate-300">|</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setAssignData((prev) => ({
-                              ...prev,
-                              assigned_batches: [],
-                            }))
-                          }
-                          className="text-slate-400 hover:text-slate-600 font-medium cursor-pointer"
-                        >
-                          Clear
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <p className="text-xs text-slate-400">
-                    Dynamic student batches eligible to access this course under this faculty member.
-                  </p>
-
-                  {!isDeptSelected ? (
-                    <div className="p-3 bg-indigo-50/60 border border-indigo-200/60 rounded-xl text-xs text-indigo-800 font-medium flex items-center gap-2">
-                      <span>👈 Please select at least one department in Step 2 first.</span>
-                    </div>
-                  ) : activeBatches.length === 0 ? (
-                    <div className="p-4 bg-amber-50/80 border border-amber-200/80 rounded-2xl text-xs text-amber-800 font-semibold flex items-center gap-2.5">
-                      <AlertTriangle size={16} className="text-amber-600 shrink-0" />
-                      <span>No batch available for the selected department(s).</span>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap gap-2.5 pt-1">
-                      {activeBatches.map((item) => {
-                        const isSelected = isBatchSelectedInScope(
-                          assignData.assigned_batches,
-                          item.department,
-                          item.batch
-                        );
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => toggleAssignBatch(item)}
-                            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
-                              isSelected
-                                ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25 ring-2 ring-emerald-400/50"
-                                : "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/60"
-                            }`}
+                      {/* ── FACULTY SELECTOR ────────────────────────────────────── */}
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                          Selected Faculty Member *
+                        </label>
+                        {teachers.length === 0 ? (
+                          <p className="text-xs text-rose-500 font-semibold">
+                            No faculty members registered yet. Please register a
+                            faculty member first.
+                          </p>
+                        ) : (
+                          <select
+                            value={assignTeacherId}
+                            onChange={(e) =>
+                              handleAssignTeacherSelect(e.target.value)
+                            }
+                            className="w-full px-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer shadow-sm"
                           >
-                            <span>
-                              Batch {item.batch}{" "}
-                              <span
-                                className={`text-[11px] font-semibold ${
-                                  isSelected ? "text-emerald-100" : "text-slate-500"
-                                }`}
-                              >
-                                ({item.department})
-                              </span>
+                            <option value="">
+                              -- Select Faculty Member --
+                            </option>
+                            {teachers.map((t) => (
+                              <option key={t._id} value={t._id}>
+                                {t.full_name} ({t.email})
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
+
+                      {/* ── STEP 1: SELECT COURSE ────────────────────────────────── */}
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-amber-700 text-xs font-black">
+                              1
                             </span>
-                            {item.studentCount != null && (
-                              <span
-                                className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
+                            <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                              <BookOpen size={16} className="text-amber-600" />
+                              <span>Step 1: Select Course *</span>
+                            </h3>
+                          </div>
+                          {isCourseSelected && (
+                            <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60 flex items-center gap-1">
+                              <Check size={12} /> Course Selected
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-400">
+                          Choose the Language Lab subject this faculty member
+                          will instruct.
+                        </p>
+
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {availableCourses.map((course) => {
+                            const isSelected =
+                              assignData.assigned_courses.includes(course);
+                            return (
+                              <button
+                                key={course}
+                                type="button"
+                                onClick={() => toggleAssignCourse(course)}
+                                className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wide transition-all cursor-pointer flex items-center gap-1.5 ${
                                   isSelected
-                                    ? "bg-emerald-700 text-emerald-100"
-                                    : "bg-slate-200 text-slate-600"
+                                    ? "bg-amber-500 text-white shadow-md shadow-amber-500/25 ring-2 ring-amber-400/50"
+                                    : "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/60"
                                 }`}
                               >
-                                {item.studentCount} student{item.studentCount === 1 ? "" : "s"}
+                                <span>{course}</span>
+                                {isSelected && (
+                                  <Check size={14} className="stroke-[3]" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* ── STEP 2: SELECT DEPARTMENTS (ACCORDING TO COURSE) ───────── */}
+                      <div
+                        className={`space-y-3 transition-opacity duration-300 ${
+                          isCourseSelected
+                            ? "opacity-100"
+                            : "opacity-40 pointer-events-none"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-xs font-black">
+                              2
+                            </span>
+                            <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                              <Building2
+                                size={16}
+                                className="text-indigo-600"
+                              />
+                              <span>Step 2: Select Department(s) *</span>
+                            </h3>
+                          </div>
+
+                          {isCourseSelected && (
+                            <div className="flex items-center gap-2 text-xs">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setAssignData((prev) => ({
+                                    ...prev,
+                                    assigned_departments: [
+                                      ...displayDepartments,
+                                    ],
+                                  }))
+                                }
+                                className="text-indigo-600 hover:text-indigo-800 font-bold cursor-pointer"
+                              >
+                                Select All
+                              </button>
+                              <span className="text-slate-300">|</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setAssignData((prev) => ({
+                                    ...prev,
+                                    assigned_departments: [],
+                                  }))
+                                }
+                                className="text-slate-400 hover:text-slate-600 font-medium cursor-pointer"
+                              >
+                                Clear
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        <p className="text-xs text-slate-400">
+                          {courseLinkedDepartments.length > 0
+                            ? "Departments with students taking the selected course are prioritized."
+                            : "Choose the departmental branches for this course."}
+                        </p>
+
+                        {!isCourseSelected ? (
+                          <div className="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl text-xs text-amber-800 font-medium flex items-center gap-2">
+                            <span>
+                              👈 Please select a course in Step 1 first to
+                              reveal departments.
+                            </span>
+                          </div>
+                        ) : loadingDepartments ? (
+                          <div className="flex items-center gap-2 p-3 text-xs text-slate-500 font-medium bg-slate-50 rounded-xl border border-slate-200">
+                            <RefreshCw
+                              size={14}
+                              className="animate-spin text-indigo-500"
+                            />
+                            <span>Loading dynamic departments...</span>
+                          </div>
+                        ) : displayDepartments.length === 0 ? (
+                          <div className="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl text-xs text-amber-800 font-medium">
+                            No departments found for this institute. Please
+                            ensure students have a department/segment assigned
+                            in the Students section.
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              {displayDepartments.map((dept) => {
+                                const isSelected =
+                                  assignData.assigned_departments.includes(
+                                    dept,
+                                  );
+                                const isLinked =
+                                  courseLinkedDepartments.includes(dept);
+                                return (
+                                  <button
+                                    key={dept}
+                                    type="button"
+                                    onClick={() => toggleAssignDepartment(dept)}
+                                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                                      isSelected
+                                        ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/25 ring-2 ring-indigo-400/50"
+                                        : "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/60"
+                                    }`}
+                                  >
+                                    <span>{dept}</span>
+                                    {isLinked && !isSelected && (
+                                      <span
+                                        className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                                        title="Enrolled students found"
+                                      />
+                                    )}
+                                    {isSelected && (
+                                      <Check size={14} className="stroke-[3]" />
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </>
+                        )}
+                      </div>
+
+                      {/* ── STEP 3: SELECT BATCH (DYNAMIC FROM BACKEND) ───── */}
+                      <div
+                        className={`space-y-3 transition-opacity duration-300 ${
+                          isDeptSelected
+                            ? "opacity-100"
+                            : "opacity-40 pointer-events-none"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 text-xs font-black">
+                              3
+                            </span>
+                            <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                              <GraduationCap
+                                size={16}
+                                className="text-emerald-600"
+                              />
+                              <span>Step 3: Select Batch *</span>
+                            </h3>
+                          </div>
+
+                          {isDeptSelected && activeBatches.length > 0 && (
+                            <div className="flex items-center gap-2 text-xs">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setAssignData((prev) => ({
+                                    ...prev,
+                                    assigned_batches: activeBatches.map(
+                                      (b) => ({
+                                        department: b.department,
+                                        batch: b.batch,
+                                      }),
+                                    ),
+                                  }))
+                                }
+                                className="text-emerald-600 hover:text-emerald-800 font-bold cursor-pointer"
+                              >
+                                Select All
+                              </button>
+                              <span className="text-slate-300">|</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setAssignData((prev) => ({
+                                    ...prev,
+                                    assigned_batches: [],
+                                  }))
+                                }
+                                className="text-slate-400 hover:text-slate-600 font-medium cursor-pointer"
+                              >
+                                Clear
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        <p className="text-xs text-slate-400">
+                          Dynamic student batches eligible to access this course
+                          under this faculty member.
+                        </p>
+
+                        {!isDeptSelected ? (
+                          <div className="p-3 bg-indigo-50/60 border border-indigo-200/60 rounded-xl text-xs text-indigo-800 font-medium flex items-center gap-2">
+                            <span>
+                              👈 Please select at least one department in Step 2
+                              first.
+                            </span>
+                          </div>
+                        ) : activeBatches.length === 0 ? (
+                          <div className="p-4 bg-amber-50/80 border border-amber-200/80 rounded-2xl text-xs text-amber-800 font-semibold flex items-center gap-2.5">
+                            <AlertTriangle
+                              size={16}
+                              className="text-amber-600 shrink-0"
+                            />
+                            <span>
+                              No batch available for the selected department(s).
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap gap-2.5 pt-1">
+                            {activeBatches.map((item) => {
+                              const isSelected = isBatchSelectedInScope(
+                                assignData.assigned_batches,
+                                item.department,
+                                item.batch,
+                              );
+                              return (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onClick={() => toggleAssignBatch(item)}
+                                  className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                                    isSelected
+                                      ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25 ring-2 ring-emerald-400/50"
+                                      : "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/60"
+                                  }`}
+                                >
+                                  <span>
+                                    Batch {item.batch}{" "}
+                                    <span
+                                      className={`text-[11px] font-semibold ${
+                                        isSelected
+                                          ? "text-emerald-100"
+                                          : "text-slate-500"
+                                      }`}
+                                    >
+                                      ({item.department})
+                                    </span>
+                                  </span>
+                                  {item.studentCount != null && (
+                                    <span
+                                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
+                                        isSelected
+                                          ? "bg-emerald-700 text-emerald-100"
+                                          : "bg-slate-200 text-slate-600"
+                                      }`}
+                                    >
+                                      {item.studentCount} student
+                                      {item.studentCount === 1 ? "" : "s"}
+                                    </span>
+                                  )}
+                                  {isSelected && (
+                                    <Check size={14} className="stroke-[3]" />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* ── ALLOCATION SUMMARY BANNER ────────────────────────────── */}
+                      {(isCourseSelected ||
+                        isDeptSelected ||
+                        isBatchSelected) && (
+                        <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-pink-50/40 border border-indigo-100 space-y-2">
+                          <span className="text-[10px] uppercase font-extrabold text-indigo-700 tracking-wider">
+                            Assignment Summary Preview
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <span className="font-bold text-slate-700">
+                              Course:
+                            </span>
+                            {assignData.assigned_courses.length > 0 ? (
+                              assignData.assigned_courses.map((c) => (
+                                <span
+                                  key={c}
+                                  className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-xs uppercase"
+                                >
+                                  {c}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-slate-400 italic">
+                                None selected
                               </span>
                             )}
-                            {isSelected && <Check size={14} className="stroke-[3]" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
 
-                {/* ── ALLOCATION SUMMARY BANNER ────────────────────────────── */}
-                {(isCourseSelected || isDeptSelected || isBatchSelected) && (
-                  <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-50/80 via-purple-50/50 to-pink-50/40 border border-indigo-100 space-y-2">
-                    <span className="text-[10px] uppercase font-extrabold text-indigo-700 tracking-wider">
-                      Assignment Summary Preview
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-bold text-slate-700">Course:</span>
-                      {assignData.assigned_courses.length > 0 ? (
-                        assignData.assigned_courses.map((c) => (
-                          <span key={c} className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-xs uppercase">
-                            {c}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-slate-400 italic">None selected</span>
+                            <span className="text-slate-300 mx-1">|</span>
+
+                            <span className="font-bold text-slate-700">
+                              Departments:
+                            </span>
+                            {assignData.assigned_departments.length > 0 ? (
+                              assignData.assigned_departments.map((d) => (
+                                <span
+                                  key={d}
+                                  className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold text-xs"
+                                >
+                                  {d}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-slate-400 italic">
+                                None selected
+                              </span>
+                            )}
+
+                            <span className="text-slate-300 mx-1">|</span>
+
+                            <span className="font-bold text-slate-700">
+                              Batches:
+                            </span>
+                            {assignData.assigned_batches.length > 0 ? (
+                              assignData.assigned_batches.map((b, idx) => (
+                                <span
+                                  key={
+                                    typeof b === "object" && b !== null
+                                      ? `${b.department || b.segment}-${b.batch || b.year}`
+                                      : idx
+                                  }
+                                  className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-xs"
+                                >
+                                  {getBatchDisplayLabel(b)}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-slate-400 italic">
+                                None selected
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       )}
 
-                      <span className="text-slate-300 mx-1">|</span>
-
-                      <span className="font-bold text-slate-700">Departments:</span>
-                      {assignData.assigned_departments.length > 0 ? (
-                        assignData.assigned_departments.map((d) => (
-                          <span key={d} className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold text-xs">
-                            {d}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-slate-400 italic">None selected</span>
-                      )}
-
-                      <span className="text-slate-300 mx-1">|</span>
-
-                      <span className="font-bold text-slate-700">Batches:</span>
-                      {assignData.assigned_batches.length > 0 ? (
-                        assignData.assigned_batches.map((b, idx) => (
-                          <span
-                            key={
-                              typeof b === "object" && b !== null
-                                ? `${b.department || b.segment}-${b.batch || b.year}`
-                                : idx
-                            }
-                            className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-xs"
-                          >
-                            {getBatchDisplayLabel(b)}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-slate-400 italic">None selected</span>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* Footer Buttons */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setShowAssignBatchModal(false)}
-                    onClick={handleCloseAssignBatchModal}
-                    className="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={
-                      assignSaving ||
-                      teachers.length === 0 ||
-                      !assignTeacherId ||
-                      !isCourseSelected ||
-                      !isDeptSelected ||
-                      !isBatchSelected
-                    }
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-sm font-bold shadow-md shadow-indigo-600/25 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
-                  >
-                    {assignSaving ? "Saving Assignment..." : "Save Batch Assignment"}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* ── MODAL 2: VIEW / COPY CREDENTIALS ─────────────────────────────────── */}
-      <AnimatePresence>
-        {showCredentialsModal && selectedTeacher && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-md p-6 space-y-5"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-                    <Key size={20} />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-black text-slate-900">Access Credentials</h3>
-                    <p className="text-xs text-slate-400">Share with faculty for portal login</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setShowCredentialsModal(false)}
-                  className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              {/* Credential Cards */}
-              <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                    Portal Login URL
-                  </span>
-                  <div className="flex items-center justify-between text-xs font-semibold text-slate-800 mt-1">
-                    <span className="truncate">{typeof window !== "undefined" ? `${window.location.origin}/login` : "/login"}</span>
-                    <button
-                      onClick={() =>
-                        copyToClipboard(
-                          typeof window !== "undefined" ? `${window.location.origin}/login` : "/login",
-                          "url"
-                        )
-                      }
-                      className="text-indigo-600 hover:text-indigo-800 cursor-pointer ml-2"
-                    >
-                      {copiedField === "url" ? <Check size={14} /> : <Copy size={14} />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-200/60">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                    Login Email
-                  </span>
-                  <div className="flex items-center justify-between text-xs font-semibold text-slate-800 mt-1">
-                    <span>{selectedTeacher.email}</span>
-                    <button
-                      onClick={() => copyToClipboard(selectedTeacher.email, "email")}
-                      className="text-indigo-600 hover:text-indigo-800 cursor-pointer ml-2"
-                    >
-                      {copiedField === "email" ? <Check size={14} /> : <Copy size={14} />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-200/60">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                    Password
-                  </span>
-                  <div className="flex items-center justify-between text-xs font-mono font-bold text-indigo-700 mt-1">
-                    <span>{selectedTeacher.password || "Teach@123"}</span>
-                    <button
-                      onClick={() =>
-                        copyToClipboard(selectedTeacher.password || "Teach@123", "password")
-                      }
-                      className="text-indigo-600 hover:text-indigo-800 cursor-pointer ml-2"
-                    >
-                      {copiedField === "password" ? <Check size={14} /> : <Copy size={14} />}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* 1-Click Copy All */}
-              <button
-                onClick={() => {
-                  const payload = `🏫 Language Lab Faculty Credentials\nFaculty: ${selectedTeacher.full_name}\nLogin URL: ${
-                    typeof window !== "undefined" ? window.location.origin : ""
-                  }/login\nEmail: ${selectedTeacher.email}\nPassword: ${
-                    selectedTeacher.password || "Teach@123"
-                  }`;
-                  copyToClipboard(payload, "all");
-                }}
-                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
-              >
-                {copiedField === "all" ? (
-                  <>
-                    <Check size={14} className="text-emerald-400" />
-                    <span>Copied All to Clipboard!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={14} />
-                    <span>Copy All Credentials</span>
-                  </>
-                )}
-              </button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* ── MODAL 3: EDIT FACULTY ────────────────────────────────────────────── */}
-      <AnimatePresence>
-        {showEditModal && selectedTeacher && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden"
-            >
-              <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-black text-slate-900">Edit Faculty Details</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Modify assigned departments, batches, and course scope.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setShowEditModal(false)}
-                  className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <form onSubmit={handleEditSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Faculty Full Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.full_name}
-                    onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                    className="w-full px-4 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Contact Phone
-                    </label>
-                    <input
-                      type="tel"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-4 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                {/* Scope: Assigned Departments */}
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                    Assigned Departments
-                  </label>
-                  {loadingDepartments ? (
-                    <div className="flex items-center gap-2 text-xs text-slate-400 py-1">
-                      <RefreshCw size={14} className="animate-spin text-indigo-500" />
-                      <span>Loading dynamic departments...</span>
-                    </div>
-                  ) : availableDepartments.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic py-1">No departments found for this institute.</p>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {availableDepartments.map((dept) => {
-                        const isSelected = formData.assigned_departments.includes(dept);
-                        return (
-                          <button
-                            key={dept}
-                            type="button"
-                            onClick={() => toggleDepartment(dept)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                              isSelected
-                                ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                            }`}
-                          >
-                            {dept} {isSelected && "✓"}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {/* Scope: Assigned Batches */}
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                    Assigned Batches
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {formActiveBatches.length > 0 ? (
-                      formActiveBatches.map((item) => {
-                        const isSelected = isBatchSelectedInScope(
-                          formData.assigned_batches,
-                          item.department,
-                          item.batch
-                        );
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => toggleBatch(item)}
-                            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                              isSelected
-                                ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30"
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                            }`}
-                          >
-                            <span>{item.label}</span>
-                            {isSelected && <Check size={14} className="stroke-[3]" />}
-                          </button>
-                        );
-                      })
-                    ) : (
-                      <p className="text-xs text-slate-400 italic">No batches available for the selected department(s)</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Scope: Assigned Courses */}
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                    Assigned Courses
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {availableCourses.map((course) => {
-                      const isSelected = formData.assigned_courses.includes(course);
-                      return (
+                      {/* Footer Buttons */}
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
                         <button
-                          key={course}
                           type="button"
-                          onClick={() => toggleCourse(course)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                            isSelected
-                              ? "bg-amber-600 text-white shadow-sm shadow-amber-600/30"
-                              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                          }`}
+                          onClick={handleCloseAssignBatchModal}
+                          className="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer"
                         >
-                          {course} {isSelected && "✓"}
+                          Cancel
                         </button>
-                      );
-                    })}
-                  </div>
+                        <button
+                          type="submit"
+                          disabled={
+                            assignSaving ||
+                            teachers.length === 0 ||
+                            !assignTeacherId ||
+                            !isCourseSelected ||
+                            !isDeptSelected ||
+                            !isBatchSelected
+                          }
+                          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-sm font-bold shadow-md shadow-indigo-600/25 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                        >
+                          {assignSaving
+                            ? "Saving Assignment..."
+                            : "Save Batch Assignment"}
+                        </button>
+                      </div>
+                    </form>
+                  </motion.div>
                 </div>
+              )}
+            </AnimatePresence>
 
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setShowEditModal(false)}
-                    className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100"
+            {/* ── MODAL 2: VIEW / COPY CREDENTIALS ─────────────────────────────── */}
+            <AnimatePresence>
+              {showCredentialsModal && selectedTeacher && (
+                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto p-6 space-y-5"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-600/20"
-                  >
-                    Save Changes
-                  </button>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                          <Key size={20} />
+                        </div>
+                        <div>
+                          <h3 className="text-base font-black text-slate-900">
+                            Access Credentials
+                          </h3>
+                          <p className="text-xs text-slate-400">
+                            Share with faculty for portal login
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setShowCredentialsModal(false)}
+                        className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+
+                    {/* Credential Cards */}
+                    <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+                      <div>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                          Portal Login URL
+                        </span>
+                        <div className="flex items-center justify-between text-xs font-semibold text-slate-800 mt-1">
+                          <span className="truncate">
+                            {typeof window !== "undefined"
+                              ? `${window.location.origin}/login`
+                              : "/login"}
+                          </span>
+                          <button
+                            onClick={() =>
+                              copyToClipboard(
+                                typeof window !== "undefined"
+                                  ? `${window.location.origin}/login`
+                                  : "/login",
+                                "url",
+                              )
+                            }
+                            className="text-indigo-600 hover:text-indigo-800 cursor-pointer ml-2"
+                          >
+                            {copiedField === "url" ? (
+                              <Check size={14} />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="pt-2 border-t border-slate-200/60">
+                        <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                          Login Email
+                        </span>
+                        <div className="flex items-center justify-between text-xs font-semibold text-slate-800 mt-1">
+                          <span>{selectedTeacher.email}</span>
+                          <button
+                            onClick={() =>
+                              copyToClipboard(selectedTeacher.email, "email")
+                            }
+                            className="text-indigo-600 hover:text-indigo-800 cursor-pointer ml-2"
+                          >
+                            {copiedField === "email" ? (
+                              <Check size={14} />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="pt-2 border-t border-slate-200/60">
+                        <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                          Password
+                        </span>
+                        <div className="flex items-center justify-between text-xs font-mono font-bold text-indigo-700 mt-1">
+                          <span>{selectedTeacher.password || "Teach@123"}</span>
+                          <button
+                            onClick={() =>
+                              copyToClipboard(
+                                selectedTeacher.password || "Teach@123",
+                                "password",
+                              )
+                            }
+                            className="text-indigo-600 hover:text-indigo-800 cursor-pointer ml-2"
+                          >
+                            {copiedField === "password" ? (
+                              <Check size={14} />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 1-Click Copy All */}
+                    <button
+                      onClick={() => {
+                        const payload = `🏫 Language Lab Faculty Credentials\nFaculty: ${selectedTeacher.full_name}\nLogin URL: ${
+                          typeof window !== "undefined"
+                            ? window.location.origin
+                            : ""
+                        }/login\nEmail: ${selectedTeacher.email}\nPassword: ${
+                          selectedTeacher.password || "Teach@123"
+                        }`;
+                        copyToClipboard(payload, "all");
+                      }}
+                      className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+                    >
+                      {copiedField === "all" ? (
+                        <>
+                          <Check size={14} className="text-emerald-400" />
+                          <span>Copied All to Clipboard!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={14} />
+                          <span>Copy All Credentials</span>
+                        </>
+                      )}
+                    </button>
+                  </motion.div>
                 </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+              )}
+            </AnimatePresence>
 
-      {/* ── MODAL 4: DELETE CONFIRMATION ────────────────────────────────────── */}
-      <AnimatePresence>
-        {showDeleteModal && selectedTeacher && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-sm p-6 text-center space-y-4"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 mx-auto">
-                <AlertTriangle size={24} />
-              </div>
-              <div>
-                <h3 className="text-lg font-black text-slate-900">Remove Faculty Account?</h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Are you sure you want to remove <span className="font-bold text-slate-700">{selectedTeacher.full_name}</span>? This faculty member will lose access to the portal.
-                </p>
-              </div>
-              <div className="flex items-center justify-center gap-3 pt-2">
-                <button
-                  onClick={() => setShowDeleteModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleDeleteConfirm}
-                  className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-600/20"
-                >
-                  Confirm Delete
-                </button>
-              </div>
-            </motion.div>
-          </div>
+            {/* ── MODAL 3: EDIT FACULTY ────────────────────────────────────────── */}
+            <AnimatePresence>
+              {showEditModal && selectedTeacher && (
+                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-xl max-h-[calc(100vh-2rem)] flex flex-col overflow-hidden"
+                  >
+                    <div className="shrink-0 p-6 border-b border-slate-100 flex items-center justify-between">
+                      <div>
+                        <h2 className="text-xl font-black text-slate-900">
+                          Edit Faculty Details
+                        </h2>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Modify assigned departments, batches, and course
+                          scope.
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setShowEditModal(false)}
+                        className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+
+                    <form
+                      onSubmit={handleEditSubmit}
+                      className="flex-1 min-h-0 overflow-y-auto p-6 space-y-5"
+                    >
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                          Faculty Full Name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={formData.full_name}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              full_name: e.target.value,
+                            })
+                          }
+                          className="w-full px-4 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Email Address
+                          </label>
+                          <input
+                            type="email"
+                            required
+                            value={formData.email}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                email: e.target.value,
+                              })
+                            }
+                            className="w-full px-4 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Contact Phone
+                          </label>
+                          <input
+                            type="tel"
+                            value={formData.phone}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                phone: e.target.value,
+                              })
+                            }
+                            className="w-full px-4 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Scope: Assigned Departments */}
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                          Assigned Departments
+                        </label>
+                        {loadingDepartments ? (
+                          <div className="flex items-center gap-2 text-xs text-slate-400 py-1">
+                            <RefreshCw
+                              size={14}
+                              className="animate-spin text-indigo-500"
+                            />
+                            <span>Loading dynamic departments...</span>
+                          </div>
+                        ) : availableDepartments.length === 0 ? (
+                          <p className="text-xs text-slate-400 italic py-1">
+                            No departments found for this institute.
+                          </p>
+                        ) : (
+                          <div className="flex flex-wrap gap-2">
+                            {availableDepartments.map((dept) => {
+                              const isSelected =
+                                formData.assigned_departments.includes(dept);
+                              return (
+                                <button
+                                  key={dept}
+                                  type="button"
+                                  onClick={() => toggleDepartment(dept)}
+                                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                    isSelected
+                                      ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
+                                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                  }`}
+                                >
+                                  {dept} {isSelected && "✓"}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Scope: Assigned Batches */}
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                          Assigned Batches
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {formActiveBatches.length > 0 ? (
+                            formActiveBatches.map((item) => {
+                              const isSelected = isBatchSelectedInScope(
+                                formData.assigned_batches,
+                                item.department,
+                                item.batch,
+                              );
+                              return (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onClick={() => toggleBatch(item)}
+                                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                                    isSelected
+                                      ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30"
+                                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                  }`}
+                                >
+                                  <span>{item.label}</span>
+                                  {isSelected && (
+                                    <Check size={14} className="stroke-[3]" />
+                                  )}
+                                </button>
+                              );
+                            })
+                          ) : (
+                            <p className="text-xs text-slate-400 italic">
+                              No batches available for the selected
+                              department(s)
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Scope: Assigned Courses */}
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                          Assigned Courses
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {availableCourses.map((course) => {
+                            const isSelected =
+                              formData.assigned_courses.includes(course);
+                            return (
+                              <button
+                                key={course}
+                                type="button"
+                                onClick={() => toggleCourse(course)}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                                  isSelected
+                                    ? "bg-amber-600 text-white shadow-sm shadow-amber-600/30"
+                                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                }`}
+                              >
+                                {course} {isSelected && "✓"}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setShowEditModal(false)}
+                          className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-600/20"
+                        >
+                          Save Changes
+                        </button>
+                      </div>
+                    </form>
+                  </motion.div>
+                </div>
+              )}
+            </AnimatePresence>
+
+            {/* ── MODAL 4: DELETE CONFIRMATION ────────────────────────────────── */}
+            <AnimatePresence>
+              {showDeleteModal && selectedTeacher && (
+                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-sm max-h-[calc(100vh-2rem)] overflow-y-auto p-6 text-center space-y-4"
+                  >
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 mx-auto">
+                      <AlertTriangle size={24} />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-black text-slate-900">
+                        Remove Faculty Account?
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Are you sure you want to remove{" "}
+                        <span className="font-bold text-slate-700">
+                          {selectedTeacher.full_name}
+                        </span>
+                        ? This faculty member will lose access to the portal.
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-center gap-3 pt-2">
+                      <button
+                        onClick={() => setShowDeleteModal(false)}
+                        className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleDeleteConfirm}
+                        className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-600/20"
+                      >
+                        Confirm Delete
+                      </button>
+                    </div>
+                  </motion.div>
+                </div>
+              )}
+            </AnimatePresence>
+          </>,
+          document.body,
         )}
-      </AnimatePresence>
     </div>
   );
 }
