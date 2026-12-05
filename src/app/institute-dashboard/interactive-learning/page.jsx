@@ -6,6 +6,9 @@ import {
   AudioWaveform,
   Plus,
   Search,
+  Edit3,
+  Eye,
+  Trash2,
   Loader2,
   RefreshCw,
   Send,
@@ -30,6 +33,7 @@ import StatusModal from "@/app/components/molecules/StatusModal";
 import ConfirmModal from "@/app/components/molecules/ConfirmModal";
 import Pagination from "@/app/components/molecules/Pagination";
 import ActionIconButton from "@/components/molecules/ActionIconButton";
+import { resolveMediaUrl } from "@/utils/media";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Cookies from "js-cookie";
@@ -476,7 +480,9 @@ export default function InteractiveLearningPage() {
     const q = searchQuery.toLowerCase();
     const titleMatch = item.title?.toLowerCase().includes(q);
     const paragraphMatch = item.paragraph?.toLowerCase().includes(q);
-    const courseMatch = item.course_id?.title?.toLowerCase().includes(q);
+    const courseMatch =
+      item.course_id?.course_name?.toLowerCase().includes(q) ||
+      item.course_id?.title?.toLowerCase().includes(q);
     const topicMatch = item.topic_id?.title?.toLowerCase().includes(q);
     return titleMatch || paragraphMatch || courseMatch || topicMatch;
   });
@@ -520,63 +526,59 @@ export default function InteractiveLearningPage() {
             placeholder="Search task title, paragraph or course..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all font-medium text-slate-700 placeholder-slate-400"
+            className="w-full pl-12 pr-4 py-3 rounded-xl border border-orange-300 bg-white text-gray-700 placeholder:text-gray-400 hover:border-orange-400 outline-none transition-all duration-200 focus:ring-2 focus:ring-orange-200 focus:border-orange-500 text-sm"
           />
         </div>
 
         {/* Filter Course */}
-        <div className="min-w-[200px]">
-          <select
-            value={filterCourseId}
-            onChange={(e) => {
-              setFilterCourseId(e.target.value);
-              setFilterTopicId("");
-              setPage(1);
-            }}
-            className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all font-medium text-slate-700"
-          >
-            <option value="">All Courses</option>
-            {filterCourses.map((c) => (
-              <option key={c._id} value={c._id}>
-                {c.course_name || c.title || c.name || "Course"}
-              </option>
-            ))}
-          </select>
-        </div>
+        <select
+          value={filterCourseId}
+          onChange={(e) => {
+            setFilterCourseId(e.target.value);
+            setFilterTopicId("");
+            setPage(1);
+          }}
+          className="px-4 py-3 rounded-xl border border-orange-300 bg-white text-gray-700 placeholder:text-gray-400 hover:border-orange-400 outline-none transition-all duration-200 focus:ring-2 focus:ring-orange-200 focus:border-orange-500 text-sm min-w-[170px] cursor-pointer"
+        >
+          <option value="">All Courses</option>
+          {filterCourses.map((c) => (
+            <option key={c._id} value={c._id}>
+              {c.course_name || c.title || c.name || "Course"}
+            </option>
+          ))}
+        </select>
 
         {/* Filter Topic */}
-        <div className="min-w-[200px]">
-          <select
-            value={filterTopicId}
-            onChange={(e) => {
-              setFilterTopicId(e.target.value);
-              setPage(1);
-            }}
-            disabled={!filterCourseId || filterTopicsLoading}
-            className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all font-medium text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <option value="">
-              {filterTopicsLoading
-                ? "Loading topics..."
-                : !filterCourseId
-                  ? "Select a Course First"
-                  : "All Topics"}
+        <select
+          value={filterTopicId}
+          onChange={(e) => {
+            setFilterTopicId(e.target.value);
+            setPage(1);
+          }}
+          disabled={!filterCourseId || filterTopicsLoading}
+          className="px-4 py-3 rounded-xl border border-orange-300 bg-white text-gray-700 placeholder:text-gray-400 hover:border-orange-400 outline-none transition-all duration-200 focus:ring-2 focus:ring-orange-200 focus:border-orange-500 text-sm min-w-[170px] cursor-pointer disabled:opacity-60"
+        >
+          <option value="">
+            {filterTopicsLoading
+              ? "Loading..."
+              : !filterCourseId
+                ? "Select Course First"
+                : "All Topics"}
+          </option>
+          {filterTopics.map((t) => (
+            <option key={t._id} value={t._id}>
+              {t.title}
             </option>
-            {filterTopics.map((t) => (
-              <option key={t._id} value={t._id}>
-                {t.title}
-              </option>
-            ))}
-          </select>
-        </div>
+          ))}
+        </select>
 
-        {/* Refresh Button */}
+        {/* Apply / Refresh Button */}
         <button
           onClick={fetchTasks}
-          title="Refresh List"
-          className="p-2.5 text-slate-400 hover:text-orange-600 hover:bg-orange-50 border border-slate-200 rounded-xl transition-all cursor-pointer"
+          className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-all active:scale-95 shadow-md shadow-slate-900/10 flex items-center gap-2 cursor-pointer"
         >
-          <RefreshCw className={`w-5 h-5 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+          Apply
         </button>
       </div>
 
@@ -613,19 +615,20 @@ export default function InteractiveLearningPage() {
             </button>
           </div>
         ) : (
-          <div className="institute-table-scroll">
-            <table className="institute-table interactive-learning-table">
+          <div className="w-full overflow-x-hidden">
+            <table className="institute-table w-full">
               <thead>
                 <tr>
-                  <th className="min-w-[280px]">Task Title & Details</th>
-                  <th className="min-w-[220px]">Course & Topic</th>
-                  <th className="w-24 text-center">Retries</th>
-                  <th className="min-w-[150px] text-center">Assigned Scope</th>
-                  <th className="w-28 text-center">Actions</th>
+                  <th className="!px-3 w-14">Sr.</th>
+                  <th className="!px-4">Task Title & Details</th>
+                  <th className="!px-4">Course & Topic</th>
+                  <th className="!px-3 text-center w-20">Retries</th>
+                  <th className="!px-3 text-center w-32">Assigned</th>
+                  <th className="!px-3 text-center w-20">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredTasks.map((task) => {
+                {filteredTasks.map((task, index) => {
                   const courseTitle =
                     task.course_id?.course_name ||
                     task.course_id?.title ||
@@ -635,27 +638,34 @@ export default function InteractiveLearningPage() {
                     task.topic_id?.title || task.topic_title || "Topic";
 
                   return (
-                    <tr
+                    <motion.tr
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
                       key={task._id}
                       className="group"
                     >
+                      <td className="!px-3 font-bold text-slate-400">
+                        {(page - 1) * limit + index + 1}
+                      </td>
+
                       {/* Title & Stats */}
-                      <td className="min-w-[280px]">
-                        <div className="flex items-start gap-3">
-                          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-orange-200/60 bg-orange-50 text-orange-600 transition-all group-hover:scale-105 group-hover:border-orange-300 group-hover:bg-orange-100">
-                            <AudioWaveform className="w-5 h-5" />
+                      <td className="!px-4">
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-orange-50 border border-orange-200/60 text-orange-600 flex items-center justify-center shrink-0 mt-0.5">
+                            <AudioWaveform className="w-4 h-4" />
                           </div>
-                          <div>
-                            <p className="font-extrabold leading-snug text-slate-900 transition-colors group-hover:text-orange-600">
+                          <div className="min-w-0">
+                            <p className="font-extrabold text-slate-900 group-hover:text-orange-600 transition-colors break-words">
                               {task.title}
                             </p>
-                            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-100 bg-amber-50 px-2 py-1 font-semibold text-amber-700">
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-slate-400">
+                              <span className="inline-flex items-center gap-1">
                                 <Award className="w-3.5 h-3.5 text-amber-500" />
                                 Min {task.min_accuracy || 75}%
                               </span>
-                              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-100 bg-sky-50 px-2 py-1 font-semibold text-sky-700">
-                                <Clock className="w-3.5 h-3.5 text-sky-500" />
+                              <span>•</span>
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5 text-slate-400" />
                                 {task.target_wpm || 120} WPM
                               </span>
                             </div>
@@ -664,47 +674,55 @@ export default function InteractiveLearningPage() {
                       </td>
 
                       {/* Course & Topic */}
-                      <td>
-                        <p className="text-slate-800 font-bold truncate max-w-[180px]">
+                      <td className="!px-4">
+                        <p className="text-slate-800 font-bold break-words">
                           {courseTitle}
                         </p>
-                        <p className="text-xs text-slate-400 font-semibold truncate max-w-[180px] mt-0.5">
+                        <p className="text-xs text-slate-400 font-semibold break-words mt-0.5">
                           {topicTitle}
                         </p>
                       </td>
 
                       {/* Retries */}
-                      <td className="text-center">
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-orange-50 text-xs font-extrabold text-orange-700 transition-colors group-hover:bg-orange-100">
+                      <td className="!px-3 text-center">
+                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold text-xs">
                           {task.max_retries || 3}
                         </span>
                       </td>
 
                       {/* Assigned Scope */}
-                      <td className="text-center">
-                        {task.assigned_department ? (
-                          <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <td className="!px-3 text-center">
+                        {Array.isArray(task.assigned_batches) && task.assigned_batches.length > 1 ? (
+                          <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                            {task.assigned_batches.length} Batches
+                          </span>
+                        ) : task.assigned_department ? (
+                          <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                             {task.assigned_department}
                             {task.assigned_batch
                               ? ` - Y${task.assigned_batch}`
                               : ""}
                           </span>
                         ) : (
-                          <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500">
+                          <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 whitespace-nowrap">
                             Unassigned
                           </span>
                         )}
                       </td>
 
                       {/* Actions */}
-                      <td>
+                      <td className="!px-3">
                         <div className="flex items-center justify-center gap-2">
                           <ActionIconButton
                             onView={() => {
                               setSelectedTask(task);
                               setShowViewModal(true);
                             }}
-                            onEdit={() => handleOpenEditModal(task)}
+                            onEdit={() =>
+                              router.push(
+                                `/institute-dashboard/interactive-learning/${task._id}`
+                              )
+                            }
                             onDelete={() =>
                               setDeleteModal({ open: true, id: task._id })
                             }
@@ -715,7 +733,7 @@ export default function InteractiveLearningPage() {
                                 color: "bg-violet-500 hover:bg-violet-600",
                                 onClick: () =>
                                   router.push(
-                                    `/institute-dashboard/interactive-learning/assign/${task._id}`,
+                                    `/institute-dashboard/interactive-learning/assign/${task._id}`
                                   ),
                               },
                               {
@@ -724,14 +742,14 @@ export default function InteractiveLearningPage() {
                                 color: "bg-emerald-500 hover:bg-emerald-600",
                                 onClick: () =>
                                   router.push(
-                                    `/institute-dashboard/interactive-learning/submissions/${task._id}`,
+                                    `/institute-dashboard/interactive-learning/submissions/${task._id}`
                                   ),
                               },
                             ]}
                           />
                         </div>
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })}
               </tbody>
@@ -743,15 +761,13 @@ export default function InteractiveLearningPage() {
         {pagination.total > limit && (
           <div className="institute-table-footer">
             <span className="text-sm text-slate-500">
-              Showing{" "}
-              {filteredTasks.length ? (page - 1) * limit + 1 : 0}
-              –{(page - 1) * limit + filteredTasks.length} of{" "}
-              {pagination.total}
+              Showing {tasks.length ? (pagination.page - 1) * pagination.limit + 1 : 0}
+              –{(pagination.page - 1) * pagination.limit + tasks.length} of {pagination.total}
             </span>
             <Pagination
-              currentPage={page}
-              totalPages={Math.ceil(pagination.total / limit)}
-              onPageChange={(p) => setPage(p)}
+              page={pagination.page}
+              totalPages={Math.max(1, Math.ceil(pagination.total / pagination.limit))}
+              setPage={setPage}
             />
           </div>
         )}
@@ -903,8 +919,8 @@ export default function InteractiveLearningPage() {
                       setFormData({ ...formData, paragraph: e.target.value })
                     }
                     className={`w-full px-4 py-3 bg-slate-50 border rounded-xl text-sm focus:outline-none transition-all font-medium text-slate-800 leading-relaxed resize-none ${wordCount > 100
-                        ? "border-rose-400 focus:ring-2 focus:ring-rose-400/20 focus:border-rose-500 bg-rose-50/20"
-                        : "border-slate-200 focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                      ? "border-rose-400 focus:ring-2 focus:ring-rose-400/20 focus:border-rose-500 bg-rose-50/20"
+                      : "border-slate-200 focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
                       }`}
                   />
 
@@ -915,10 +931,10 @@ export default function InteractiveLearningPage() {
                         Word Count:{" "}
                         <strong
                           className={`font-black ${wordCount > 100
-                              ? "text-rose-600"
-                              : wordCount > 85
-                                ? "text-amber-600"
-                                : "text-slate-700"
+                            ? "text-rose-600"
+                            : wordCount > 85
+                              ? "text-amber-600"
+                              : "text-slate-700"
                             }`}
                         >
                           {wordCount} / 100 words
@@ -1342,25 +1358,24 @@ export default function InteractiveLearningPage() {
                   </p>
                 </div>
               ) : (
-                <div className="institute-table-shell">
-                  <div className="institute-table-scroll">
-                  <table className="institute-table">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-sm">
                     <thead>
-                      <tr>
-                        <th>Student</th>
-                        <th className="text-center">Accuracy</th>
-                        <th className="text-center">Reading WPM</th>
-                        <th className="text-center">Attempts Used</th>
-                        <th>Audio Playback</th>
-                        <th className="text-right">Submitted At</th>
+                      <tr className="bg-slate-50 text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+                        <th className="py-3 px-4">Student</th>
+                        <th className="py-3 px-4 text-center">Accuracy</th>
+                        <th className="py-3 px-4 text-center">Reading WPM</th>
+                        <th className="py-3 px-4 text-center">Attempts Used</th>
+                        <th className="py-3 px-4">Audio Playback</th>
+                        <th className="py-3 px-4 text-right">Submitted At</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-slate-100">
                       {submissions.map((sub, idx) => (
-                        <tr key={sub._id || idx}>
+                        <tr key={sub._id || idx} className="hover:bg-slate-50">
                           {/* Student Name & Roll */}
-                          <td>
-                            {sub.student_id?.name || "Student"}
+                          <td className="py-3 px-4 font-bold text-slate-800">
+                            {sub.student_id?.full_name || sub.student_id?.name || "Student"}
                             <span className="block text-xs text-slate-400 font-normal">
                               {sub.student_id?.roll_no ||
                                 sub.student_id?.enrollment_no ||
@@ -1369,12 +1384,12 @@ export default function InteractiveLearningPage() {
                           </td>
 
                           {/* Accuracy Score */}
-                          <td className="text-center">
+                          <td className="py-3 px-4 text-center">
                             <span
                               className={`inline-block px-2.5 py-0.5 rounded-full font-extrabold text-xs ${(sub.accuracy_score || 0) >=
-                                  (submissionsTask.min_accuracy || 75)
-                                  ? "bg-emerald-100 text-emerald-700"
-                                  : "bg-red-100 text-red-700"
+                                (submissionsTask.min_accuracy || 75)
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "bg-red-100 text-red-700"
                                 }`}
                             >
                               {sub.accuracy_score || 0}%
@@ -1382,22 +1397,22 @@ export default function InteractiveLearningPage() {
                           </td>
 
                           {/* WPM */}
-                          <td className="text-center">
+                          <td className="py-3 px-4 text-center font-bold text-slate-700">
                             {sub.wpm || sub.reading_speed || "--"} WPM
                           </td>
 
                           {/* Attempts */}
-                          <td className="text-center">
+                          <td className="py-3 px-4 text-center text-xs font-semibold text-slate-600">
                             {sub.attempts_count || 1} /{" "}
                             {submissionsTask.max_retries || 3}
                           </td>
 
                           {/* Audio Player */}
-                          <td>
+                          <td className="py-3 px-4">
                             {sub.audio_url ? (
                               <audio
                                 controls
-                                src={sub.audio_url}
+                                src={resolveMediaUrl(sub.audio_url)}
                                 className="h-8 w-44"
                               />
                             ) : (
@@ -1408,7 +1423,7 @@ export default function InteractiveLearningPage() {
                           </td>
 
                           {/* Date */}
-                          <td className="text-right">
+                          <td className="py-3 px-4 text-right text-xs text-slate-400">
                             {sub.createdAt
                               ? new Date(sub.createdAt).toLocaleDateString()
                               : "--"}
@@ -1417,7 +1432,6 @@ export default function InteractiveLearningPage() {
                       ))}
                     </tbody>
                   </table>
-                  </div>
                 </div>
               )}
 

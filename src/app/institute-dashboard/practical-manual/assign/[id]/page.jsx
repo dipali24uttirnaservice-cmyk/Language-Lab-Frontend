@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -43,48 +43,70 @@ export default function AssignManualPage() {
   const [loading, setLoading] = useState(true);
   const [assigning, setAssigning] = useState(false);
   const [error, setError] = useState("");
+  const hasInitializedRef = useRef(false);
 
   // =========================================================
-  // GET MANUAL
+  // GET MANUAL & DEPARTMENTS
   // =========================================================
 
   useEffect(() => {
-    if (!manualId) {
-      setError("Practical manual ID is missing.");
-      setLoading(false);
-      return;
-    }
+    if (!manualId) return;
 
-    const fetchManual = async () => {
+    const fetchInitialData = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await practicalManualDetail(manualId);
+        const [manualRes, deptRes] = await Promise.all([
+          practicalManualDetail(manualId),
+          practicalManualDepartments(),
+        ]);
 
-        let data = response;
+        let data = manualRes;
+        if (data?.data !== undefined) data = data.data;
+        if (data?.data !== undefined) data = data.data;
+        if (data?.manual !== undefined) data = data.manual;
+        if (data?.practicalManual !== undefined) data = data.practicalManual;
+        if (data?.practical_manual !== undefined) data = data.practical_manual;
 
-        if (data?.data !== undefined) {
-          data = data.data;
-        }
-
-        if (data?.data !== undefined) {
-          data = data.data;
-        }
-
-        if (data?.manual !== undefined) {
-          data = data.manual;
-        }
-
-        if (data?.practicalManual !== undefined) {
-          data = data.practicalManual;
-        }
-
-        if (data?.practical_manual !== undefined) {
-          data = data.practical_manual;
-        }
+        let deptRaw = deptRes?.data ?? deptRes;
+        if (deptRaw?.data !== undefined) deptRaw = deptRaw.data;
+        const depts = Array.isArray(deptRaw) ? deptRaw : [];
 
         setManual(data);
+        setDepartments(depts);
+
+        if (!hasInitializedRef.current && data && depts.length > 0) {
+          hasInitializedRef.current = true;
+          const assignedList = Array.isArray(data.assigned_batches)
+            ? data.assigned_batches
+            : [];
+
+          if (assignedList.length > 0) {
+            const deptSet = new Set();
+            const batchKeys = new Set();
+
+            depts.forEach((dept) => {
+              const deptName = dept?.name;
+              (dept?.batches || []).forEach((b) => {
+                const matched = assignedList.some(
+                  (ab) =>
+                    String(ab.segment).toLowerCase() === String(deptName).toLowerCase() &&
+                    Number(ab.year) === Number(b.year)
+                );
+                if (matched) {
+                  deptSet.add(deptName);
+                  batchKeys.add(`${deptName}___${b.year}`);
+                }
+              });
+            });
+
+            if (deptSet.size > 0) {
+              setSelectedDepartments(Array.from(deptSet));
+              setSelectedBatches(Array.from(batchKeys));
+            }
+          }
+        }
       } catch (err) {
         console.error("Practical manual fetch error:", err);
 
@@ -99,33 +121,8 @@ export default function AssignManualPage() {
       }
     };
 
-    fetchManual();
+    fetchInitialData();
   }, [manualId]);
-
-  // =========================================================
-  // DEPARTMENTS
-  // =========================================================
-
-  useEffect(() => {
-    const fetchDepartments = async () => {
-      try {
-        const response = await practicalManualDepartments();
-
-        let data = response?.data ?? response;
-
-        if (data?.data !== undefined) {
-          data = data.data;
-        }
-
-        const depts = Array.isArray(data) ? data : [];
-        setDepartments(depts);
-      } catch (err) {
-        console.error("Departments fetch error:", err);
-      }
-    };
-
-    fetchDepartments();
-  }, []);
 
   // =========================================================
   // ALREADY ASSIGNED BATCHES
@@ -247,12 +244,14 @@ export default function AssignManualPage() {
 
     setError("");
 
-    if (selectedDepartments.length === 0) {
+    const hadPreviousAssignments = alreadyAssignedBatches.length > 0;
+
+    if (!hadPreviousAssignments && selectedDepartments.length === 0) {
       setError("Please select at least one department.");
       return;
     }
 
-    if (selectedBatches.length === 0) {
+    if (!hadPreviousAssignments && selectedBatches.length === 0) {
       setError("Please select at least one batch.");
       return;
     }
@@ -354,8 +353,8 @@ export default function AssignManualPage() {
   // =========================================================
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
-      <div className="mx-auto max-w-3xl">
+    <div className="min-h-screen bg-slate-50 p-4 md:p-6">
+      <div className="mx-auto w-full max-w-6xl">
         {/* Previous */}
         <button
           type="button"
@@ -390,40 +389,6 @@ export default function AssignManualPage() {
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="p-6 space-y-6">
-            {/* Step 1: Practical Manual Info */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-100 text-orange-700 text-xs font-black">
-                  1
-                </span>
-                <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                  <FileText size={16} className="text-orange-600" />
-                  <span>Practical Manual</span>
-                </h3>
-              </div>
-
-              <div className="ml-8 mt-1">
-                <p className="text-base font-bold text-slate-900">
-                  {manualTitle}
-                </p>
-
-                {alreadyAssignedBatches.length > 0 && (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="text-slate-500 font-medium">Currently assigned:</span>
-                    {alreadyAssignedBatches.map((b, idx) => (
-                      <span
-                        key={idx}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold"
-                      >
-                        <CheckCircle2 className="w-3 h-3" />
-                        {b.segment} - Batch {b.year}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
             {/* Error Message */}
             {error && (
               <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
@@ -432,16 +397,16 @@ export default function AssignManualPage() {
               </div>
             )}
 
-            {/* ── STEP 2: SELECT DEPARTMENT(S) ───── */}
+            {/* ── STEP 1: SELECT DEPARTMENT(S) ───── */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-xs font-black">
-                    2
+                    1
                   </span>
                   <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
                     <Building2 size={16} className="text-indigo-600" />
-                    <span>Step 2: Select Department(s) *</span>
+                    <span>Step 1: Select Department(s) *</span>
                   </h3>
                 </div>
 
@@ -503,7 +468,7 @@ export default function AssignManualPage() {
               )}
             </div>
 
-            {/* ── STEP 3: SELECT BATCH ───── */}
+            {/* ── STEP 2: SELECT BATCH ───── */}
             <div
               className={`space-y-3 transition-opacity duration-300 ${
                 isDeptSelected ? "opacity-100" : "opacity-40 pointer-events-none"
@@ -512,11 +477,11 @@ export default function AssignManualPage() {
               <div className="flex items-center justify-between pt-3 border-t border-slate-100">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 text-xs font-black">
-                    3
+                    2
                   </span>
                   <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
                     <GraduationCap size={16} className="text-emerald-600" />
-                    <span>Step 3: Select Batch *</span>
+                    <span>Step 2: Select Batch *</span>
                   </h3>
                 </div>
 
@@ -549,7 +514,7 @@ export default function AssignManualPage() {
 
               {!isDeptSelected ? (
                 <div className="p-3 bg-indigo-50/60 border border-indigo-200/60 rounded-xl text-xs text-indigo-800 font-medium flex items-center gap-2">
-                  <span>👈 Please select at least one department in Step 2 first.</span>
+                  <span>👈 Please select at least one department in Step 1 first.</span>
                 </div>
               ) : availableBatches.length === 0 ? (
                 <div className="p-4 bg-amber-50/80 border border-amber-200/80 rounded-2xl text-xs text-amber-800 font-semibold flex items-center gap-2.5">
@@ -557,7 +522,7 @@ export default function AssignManualPage() {
                   <span>No batch available for the selected department(s).</span>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pt-1">
                   {availableBatches.map((item) => {
                     const isSelected = selectedBatches.includes(item.key);
 
@@ -614,6 +579,10 @@ export default function AssignManualPage() {
                   <span>
                     Ready to assign <strong className="text-slate-800">{selectedBatches.length}</strong> batch{selectedBatches.length === 1 ? "" : "es"} across <strong className="text-slate-800">{selectedDepartments.length}</strong> department{selectedDepartments.length === 1 ? "" : "s"}.
                   </span>
+                ) : alreadyAssignedBatches.length > 0 ? (
+                  <span className="text-amber-600 font-semibold">
+                    All batches unselected — saving will unassign this manual from all batches.
+                  </span>
                 ) : (
                   <span>Select at least one department and batch to proceed.</span>
                 )}
@@ -632,8 +601,8 @@ export default function AssignManualPage() {
                 <button
                   type="submit"
                   disabled={
-                    selectedDepartments.length === 0 ||
-                    selectedBatches.length === 0 ||
+                    (alreadyAssignedBatches.length === 0 &&
+                      (selectedDepartments.length === 0 || selectedBatches.length === 0)) ||
                     assigning
                   }
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:from-orange-600 hover:to-amber-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
@@ -641,12 +610,16 @@ export default function AssignManualPage() {
                   {assigning ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Assigning...
+                      Saving...
                     </>
                   ) : (
                     <>
                       <Users className="h-4 w-4" />
-                      Assign Practical Manual
+                      {alreadyAssignedBatches.length > 0
+                        ? selectedBatches.length === 0
+                          ? "Unassign All"
+                          : "Update Assignment"
+                        : "Assign Practical Manual"}
                     </>
                   )}
                 </button>

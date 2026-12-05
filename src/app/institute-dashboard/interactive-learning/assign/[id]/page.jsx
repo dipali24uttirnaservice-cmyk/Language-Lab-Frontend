@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -41,25 +41,69 @@ export default function AssignInteractiveTaskPage() {
   const [loading, setLoading] = useState(true);
   const [assigning, setAssigning] = useState(false);
   const [error, setError] = useState("");
+  const hasInitializedRef = useRef(false);
 
   // =========================================================
-  // FETCH TASK DETAILS
+  // FETCH TASK DETAILS & DEPARTMENTS
   // =========================================================
   useEffect(() => {
     if (!taskId) {
-      setError("Task ID is missing.");
-      setLoading(false);
       return;
     }
 
-    const fetchTask = async () => {
+    const fetchInitialData = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await interactiveLearningApi.getTaskById(taskId);
-        const data = response?.data?.data || response?.data || response;
-        setTask(data);
+        const [taskRes, deptRes] = await Promise.all([
+          interactiveLearningApi.getTaskById(taskId),
+          interactiveLearningApi.getDepartments(),
+        ]);
+
+        const taskData = taskRes?.data?.data || taskRes?.data || taskRes;
+        const deptRaw = deptRes?.data?.data || deptRes?.data || deptRes;
+        const deptList = Array.isArray(deptRaw) ? deptRaw : [];
+
+        setTask(taskData);
+        setDepartments(deptList);
+
+        if (!hasInitializedRef.current && taskData && deptList.length > 0) {
+          hasInitializedRef.current = true;
+          const assignedList =
+            Array.isArray(taskData.assigned_batches) && taskData.assigned_batches.length > 0
+              ? taskData.assigned_batches
+              : taskData.assigned_department
+                ? [{ segment: taskData.assigned_department, year: taskData.assigned_batch || "All" }]
+                : [];
+
+          if (assignedList.length > 0) {
+            const deptSet = new Set();
+            const batchKeys = new Set();
+
+            deptList.forEach((dept) => {
+              const deptName = dept?.name || dept;
+              const batches = dept?.batches || [{ year: 1 }, { year: 2 }, { year: 3 }, { year: 4 }];
+              batches.forEach((b) => {
+                const yearVal = typeof b === "object" ? b.year : b;
+                const matched = assignedList.some(
+                  (ab) =>
+                    String(ab.segment).toLowerCase() === String(deptName).toLowerCase() &&
+                    (ab.year === "All" || Number(ab.year) === Number(yearVal))
+                );
+                if (matched) {
+                  deptSet.add(deptName);
+                  batchKeys.add(`${deptName}___${yearVal}`);
+                }
+              });
+            });
+
+            if (deptSet.size > 0) {
+              setSelectedDepartments(Array.from(deptSet));
+              setSelectedBatches(Array.from(batchKeys));
+            }
+          }
+        }
       } catch (err) {
         console.error("Fetch interactive task error:", err);
         setError(
@@ -73,25 +117,8 @@ export default function AssignInteractiveTaskPage() {
       }
     };
 
-    fetchTask();
+    fetchInitialData();
   }, [taskId]);
-
-  // =========================================================
-  // FETCH DEPARTMENTS
-  // =========================================================
-  useEffect(() => {
-    const fetchDepartments = async () => {
-      try {
-        const response = await interactiveLearningApi.getDepartments();
-        const data = response?.data?.data || response?.data || response;
-        setDepartments(Array.isArray(data) ? data : []);
-      } catch (err) {
-        console.error("Departments fetch error:", err);
-      }
-    };
-
-    fetchDepartments();
-  }, []);
 
   // =========================================================
   // ALREADY ASSIGNED BATCHES
@@ -214,11 +241,13 @@ export default function AssignInteractiveTaskPage() {
     e.preventDefault();
     setError("");
 
-    if (selectedDepartments.length === 0) {
+    const hadPreviousAssignments = alreadyAssignedBatches.length > 0;
+
+    if (!hadPreviousAssignments && selectedDepartments.length === 0) {
       setError("Please select at least one department.");
       return;
     }
-    if (selectedBatches.length === 0) {
+    if (!hadPreviousAssignments && selectedBatches.length === 0) {
       setError("Please select at least one batch.");
       return;
     }
@@ -236,7 +265,7 @@ export default function AssignInteractiveTaskPage() {
 
       await interactiveLearningApi.assignTask(taskId, {
         assignments,
-        department: assignments[0]?.segment,
+        department: assignments[0]?.segment || null,
         batch: assignments.length === 1 ? assignments[0]?.year : null,
       });
 
@@ -307,8 +336,8 @@ export default function AssignInteractiveTaskPage() {
     task.topic_id?.title || task.topic_title || "Topic";
 
   return (
-    <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
-      <div className="max-w-2xl mx-auto space-y-6">
+    <div className="min-h-screen bg-slate-50/50 p-4 md:p-6">
+      <div className="w-full max-w-6xl mx-auto space-y-6">
         {/* ================= TOP BACK BUTTON ================= */}
         <div className="flex items-center justify-between">
           <button
@@ -342,61 +371,6 @@ export default function AssignInteractiveTaskPage() {
 
           {/* ================= FORM ================= */}
           <form onSubmit={handleSubmit} className="p-8 space-y-6">
-            {/* Step 1: Task Information Card */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-100 text-orange-700 text-xs font-black">
-                  1
-                </span>
-                <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                  <BookOpen size={16} className="text-orange-600" />
-                  <span>Speech Reading Task</span>
-                </h3>
-              </div>
-
-              <div className="ml-8 mt-1 space-y-2">
-                <p className="text-base font-bold text-slate-900">
-                  {task?.title || "-"}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500 font-medium">
-                  <span className="font-semibold text-slate-700">{courseTitle}</span>
-                  <span>•</span>
-                  <span>{topicTitle}</span>
-                  <span>•</span>
-                  <span className="inline-flex items-center gap-1 text-amber-600 font-semibold">
-                    <Award className="w-3.5 h-3.5" />
-                    Min {task.min_accuracy || 75}%
-                  </span>
-                  <span>•</span>
-                  <span className="inline-flex items-center gap-1 text-slate-600">
-                    <Clock className="w-3.5 h-3.5" />
-                    {task.target_wpm || 120} WPM
-                  </span>
-                </div>
-
-                {task.paragraph && (
-                  <p className="text-xs text-slate-600 italic line-clamp-2 bg-white/70 p-2.5 rounded-xl border border-slate-200/60 leading-relaxed font-serif">
-                    "{task.paragraph}"
-                  </p>
-                )}
-
-                {alreadyAssignedBatches.length > 0 && (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="text-slate-500 font-medium">Currently assigned:</span>
-                    {alreadyAssignedBatches.map((b, idx) => (
-                      <span
-                        key={idx}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold"
-                      >
-                        <CheckCircle2 className="w-3 h-3" />
-                        {b.segment} - {b.year === "All" ? "All Batches" : `Batch ${b.year}`}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
 
             {/* Error Message */}
             {error && (
@@ -416,16 +390,16 @@ export default function AssignInteractiveTaskPage() {
               </div>
             )}
 
-            {/* ── STEP 2: SELECT DEPARTMENT(S) ───── */}
+            {/* ── STEP 1: SELECT DEPARTMENT(S) ───── */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-xs font-black">
-                    2
+                    1
                   </span>
                   <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
                     <Building2 size={16} className="text-indigo-600" />
-                    <span>Step 2: Select Department(s) *</span>
+                    <span>Step 1: Select Department(s) *</span>
                   </h3>
                 </div>
 
@@ -487,7 +461,7 @@ export default function AssignInteractiveTaskPage() {
               )}
             </div>
 
-            {/* ── STEP 3: SELECT BATCH ───── */}
+            {/* ── STEP 2: SELECT BATCH ───── */}
             <div
               className={`space-y-3 transition-opacity duration-300 ${
                 isDeptSelected ? "opacity-100" : "opacity-40 pointer-events-none"
@@ -496,11 +470,11 @@ export default function AssignInteractiveTaskPage() {
               <div className="flex items-center justify-between pt-3 border-t border-slate-100">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 text-xs font-black">
-                    3
+                    2
                   </span>
                   <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
                     <GraduationCap size={16} className="text-emerald-600" />
-                    <span>Step 3: Select Batch(es) *</span>
+                    <span>Step 2: Select Batch(es) *</span>
                   </h3>
                 </div>
 
@@ -533,7 +507,7 @@ export default function AssignInteractiveTaskPage() {
 
               {!isDeptSelected ? (
                 <div className="p-3 bg-indigo-50/60 border border-indigo-200/60 rounded-xl text-xs text-indigo-800 font-medium flex items-center gap-2">
-                  <span>👈 Please select at least one department in Step 2 first.</span>
+                  <span>👈 Please select at least one department in Step 1 first.</span>
                 </div>
               ) : availableBatches.length === 0 ? (
                 <div className="p-4 bg-amber-50/80 border border-amber-200/80 rounded-2xl text-xs text-amber-800 font-semibold flex items-center gap-2.5">
@@ -541,7 +515,7 @@ export default function AssignInteractiveTaskPage() {
                   <span>No batch available for the selected department(s).</span>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pt-1">
                   {availableBatches.map((item) => {
                     const isSelected = selectedBatches.includes(item.key);
 
@@ -598,6 +572,10 @@ export default function AssignInteractiveTaskPage() {
                   <span>
                     Ready to assign <strong className="text-slate-800">{selectedBatches.length}</strong> batch{selectedBatches.length === 1 ? "" : "es"} across <strong className="text-slate-800">{selectedDepartments.length}</strong> department{selectedDepartments.length === 1 ? "" : "s"}.
                   </span>
+                ) : alreadyAssignedBatches.length > 0 ? (
+                  <span className="text-amber-600 font-semibold">
+                    All batches unselected — saving will unassign this task from all batches.
+                  </span>
                 ) : (
                   <span>Select department and batch to proceed.</span>
                 )}
@@ -616,8 +594,8 @@ export default function AssignInteractiveTaskPage() {
                 <button
                   type="submit"
                   disabled={
-                    selectedDepartments.length === 0 ||
-                    selectedBatches.length === 0 ||
+                    (alreadyAssignedBatches.length === 0 &&
+                      (selectedDepartments.length === 0 || selectedBatches.length === 0)) ||
                     assigning
                   }
                   className="px-8 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-sm shadow-lg shadow-orange-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
@@ -625,12 +603,16 @@ export default function AssignInteractiveTaskPage() {
                   {assigning ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Assigning...
+                      Saving...
                     </>
                   ) : (
                     <>
                       <Users className="w-4 h-4" />
-                      Assign Task
+                      {alreadyAssignedBatches.length > 0
+                        ? selectedBatches.length === 0
+                          ? "Unassign All"
+                          : "Update Assignment"
+                        : "Assign Task"}
                     </>
                   )}
                 </button>

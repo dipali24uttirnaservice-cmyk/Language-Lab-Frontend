@@ -895,7 +895,7 @@ export default function TeachersPage() {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => handleOpenAssignBatch()}
+            onClick={() => router.push("/institute-dashboard/teachers/assign")}
             className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-indigo-50/50 text-indigo-700 font-bold text-sm border-2 border-indigo-200/80 hover:border-indigo-400 shadow-sm transition-all transform hover:-translate-y-0.5 cursor-pointer"
           >
             <Layers size={18} className="text-indigo-600" />
@@ -1204,7 +1204,10 @@ export default function TeachersPage() {
                                 label: "Assign Batches",
                                 Icon: Layers,
                                 color: "bg-violet-500 hover:bg-violet-600",
-                                onClick: () => handleOpenAssignBatch(teacher),
+                                onClick: () =>
+                                  router.push(
+                                    `/institute-dashboard/teachers/assign?id=${teacher._id}`,
+                                  ),
                               },
                             ]}
                           />

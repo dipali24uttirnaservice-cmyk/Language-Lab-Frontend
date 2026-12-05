@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import StatusModal from "@/app/components/molecules/StatusModal";
 import { interactiveLearningApi } from "@/services/interactiveLearning/interactiveLearningApi";
+import { resolveMediaUrl } from "@/utils/media";
 
 export default function InteractiveTaskSubmissionsPage() {
   const router = useRouter();
@@ -391,7 +392,7 @@ export default function InteractiveTaskSubmissionsPage() {
                             {sub.audio_url ? (
                               <audio
                                 controls
-                                src={sub.audio_url}
+                                src={resolveMediaUrl(sub.audio_url)}
                                 className="h-8 w-48"
                               />
                             ) : (
