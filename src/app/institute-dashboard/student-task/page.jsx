@@ -7,9 +7,6 @@ import StatusModal from "@/app/components/molecules/StatusModal";
 import {
   Plus,
   Search,
-  Edit3,
-  Eye,
-  Trash2,
   Loader2,
   FileText,
   RefreshCw,
@@ -24,6 +21,7 @@ import { courseApi } from "@/services/course/courseApi";
 import { topicApi } from "@/services/topic/topicApi";
 import ConfirmModal from "@/app/components/molecules/ConfirmModal";
 import Pagination from "@/app/components/molecules/Pagination";
+import ActionIconButton from "@/components/molecules/ActionIconButton";
 
 export default function StudentTaskPage() {
   const router = useRouter();
@@ -316,20 +314,20 @@ export default function StudentTaskPage() {
       </div>
 
       {/* ================= TABLE CONTAINER ================= */}
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
-            <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-400 uppercase text-xs font-bold tracking-wider">
+      <div className="institute-table-shell">
+        <div className="institute-table-scroll">
+          <table className="institute-table">
+            <thead>
               <tr>
-                <th className="p-4 text-left pl-6">Sr. No.</th>
-                <th className="p-4 text-left">Title & Attachment</th>
-                <th className="p-4 text-left">Course</th>
-                <th className="p-4 text-left">Due Date & Status</th>
-                <th className="p-4 text-center">Questions</th>
-                <th className="p-4 text-center pr-6">Actions</th>
+                <th>Sr. No.</th>
+                <th>Title & Attachment</th>
+                <th>Course</th>
+                <th>Due Date & Status</th>
+                <th className="text-center">Questions</th>
+                <th className="text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody>
               {loading ? (
                 <tr>
                   <td colSpan="6" className="text-center py-16">
@@ -348,13 +346,12 @@ export default function StudentTaskPage() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       key={task._id}
-                      className="hover:bg-slate-50/80 transition-colors"
                     >
-                      <td className="p-4 pl-6 font-bold text-slate-400">
+                      <td>
                         {index + 1}
                       </td>
 
-                      <td className="p-4">
+                      <td>
                         <div className="font-bold text-slate-900">
                           {task.title}
                         </div>
@@ -366,11 +363,11 @@ export default function StudentTaskPage() {
                         )}
                       </td>
 
-                      <td className="p-4 font-medium text-slate-600">
+                      <td>
                         {courseName || "-"}
                       </td>
 
-                      <td className="p-4">
+                      <td>
                         <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                           <Calendar className="w-3.5 h-3.5 text-orange-500" />
                           {task.due_date ? new Date(task.due_date).toLocaleDateString() : "-"}
@@ -385,7 +382,7 @@ export default function StudentTaskPage() {
                         </div>
                       </td>
 
-                      <td className="p-4 text-center">
+                      <td className="text-center">
                         <div className="inline-flex flex-col items-center gap-1.5">
                           <span className="px-3 py-1 rounded-full bg-orange-50 text-orange-600 font-bold text-xs inline-block">
                             {task.questions?.length || 0} Questions
@@ -407,54 +404,36 @@ export default function StudentTaskPage() {
                         </div>
                       </td>
 
-                      <td className="p-4 pr-6">
+                      <td>
                         <div className="flex items-center justify-center gap-2">
-                          <button
-                            onClick={() => handleAssignTask(task._id)}
-                            className="p-2.5 rounded-xl bg-violet-50 text-violet-600 hover:bg-violet-100 transition-colors"
-                            title="Assign Task"
-                            aria-label="Assign Task"
-                          >
-                            <Users className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() => router.push(`/institute-dashboard/student-task/view/${task._id}`)}
-                            className="p-2.5 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-                            title="View Task"
-                            aria-label="View Task"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() => {
-                              router.push(`/institute-dashboard/student-task/submissions/${task._id}`);
-                            }}
-                            className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
-                            title="View Submissions"
-                            aria-label="View Submissions"
-                          >
-                            <Send className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() => router.push(`/institute-dashboard/student-task/${task._id}`)}
-                            className="p-2.5 rounded-xl bg-orange-50 text-orange-600 hover:bg-orange-100 transition-colors"
-                            title="Edit Task"
-                            aria-label="Edit Task"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() => handleDeleteTask(task._id)}
-                            className="p-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors"
-                            title="Delete Task"
-                            aria-label="Delete Task"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <ActionIconButton
+                            onView={() =>
+                              router.push(
+                                `/institute-dashboard/student-task/view/${task._id}`,
+                              )
+                            }
+                            onEdit={() =>
+                              router.push(`/institute-dashboard/student-task/${task._id}`)
+                            }
+                            onDelete={() => handleDeleteTask(task._id)}
+                            additionalActions={[
+                              {
+                                label: "Assign Task",
+                                Icon: Users,
+                                color: "bg-violet-500 hover:bg-violet-600",
+                                onClick: () => handleAssignTask(task._id),
+                              },
+                              {
+                                label: "View Submissions",
+                                Icon: Send,
+                                color: "bg-emerald-500 hover:bg-emerald-600",
+                                onClick: () =>
+                                  router.push(
+                                    `/institute-dashboard/student-task/submissions/${task._id}`,
+                                  ),
+                              },
+                            ]}
+                          />
                         </div>
                       </td>
                     </motion.tr>
@@ -476,7 +455,7 @@ export default function StudentTaskPage() {
         </div>
 
         {pagination.total > pagination.limit && (
-          <div className="flex items-center justify-between px-2 py-4">
+          <div className="institute-table-footer">
             <span className="text-sm text-slate-500">
               Showing {tasks.length ? (pagination.page - 1) * pagination.limit + 1 : 0}
               –{(pagination.page - 1) * pagination.limit + tasks.length} of {pagination.total}

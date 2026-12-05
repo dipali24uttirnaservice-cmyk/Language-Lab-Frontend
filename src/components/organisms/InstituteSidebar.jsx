@@ -22,7 +22,7 @@ import {
   ListChecks,
   Activity,
   AlertTriangle,
-  AudioWaveform ,
+  AudioWaveform,
 } from "lucide-react";
 
 const menuItems = [
@@ -35,34 +35,7 @@ const menuItems = [
     bg: "from-blue-50 to-indigo-50",
     text: "text-blue-700",
   },
-  {
-    title: "Students",
-    href: "/institute-dashboard/students",
-    icon: GraduationCap,
-    color: "from-amber-400 to-orange-500",
-    border: "border-orange-500",
-    bg: "from-orange-50 via-amber-50 to-yellow-50",
-    text: "text-orange-700",
-  },
-  {
-    title: "Faculty",
-    href: "/institute-dashboard/teachers",
-    icon: Users,
-    color: "from-indigo-500 to-purple-600",
-    border: "border-indigo-500",
-    bg: "from-indigo-50 via-purple-50 to-violet-50",
-    text: "text-indigo-700",
-  },
 
-  {
-    title: "Student Learning Access",
-    href: "/institute-dashboard/student-learning-access/access-list",
-    icon: ClipboardList,
-    color: "from-teal-500 to-emerald-600",
-    border: "border-teal-500",
-    bg: "from-teal-50 to-emerald-50",
-    text: "text-teal-700",
-  },
   {
     title: "Practical Manual",
     href: "/institute-dashboard/practical-manual",
@@ -114,14 +87,24 @@ const menuItems = [
     text: "text-sky-700",
   },
   {
-    title: "License & Subscription",
-    href: "/institute-dashboard/license",
-    icon: BadgeCheck,
-    color: "from-emerald-400 to-green-600",
-    border: "border-emerald-500",
-    bg: "from-emerald-50 to-green-50",
-    text: "text-emerald-700",
+    title: "Students",
+    href: "/institute-dashboard/students",
+    icon: GraduationCap,
+    color: "from-amber-400 to-orange-500",
+    border: "border-orange-500",
+    bg: "from-orange-50 via-amber-50 to-yellow-50",
+    text: "text-orange-700",
   },
+  {
+    title: "Faculty",
+    href: "/institute-dashboard/teachers",
+    icon: Users,
+    color: "from-indigo-500 to-purple-600",
+    border: "border-indigo-500",
+    bg: "from-indigo-50 via-purple-50 to-violet-50",
+    text: "text-indigo-700",
+  },
+
   {
     title: "Profile",
     href: "/institute-dashboard/profile",
@@ -132,6 +115,16 @@ const menuItems = [
     text: "text-sky-700",
   },
   {
+    title: "Student Learning Access",
+    href: "/institute-dashboard/student-learning-access/access-list",
+    icon: ClipboardList,
+    color: "from-teal-500 to-emerald-600",
+    border: "border-teal-500",
+    bg: "from-teal-50 to-emerald-50",
+    text: "text-teal-700",
+  },
+
+  {
     title: "Settings",
     href: "/institute-dashboard/settings",
     icon: Settings,
@@ -139,6 +132,15 @@ const menuItems = [
     border: "border-slate-500",
     bg: "from-slate-50 to-slate-100",
     text: "text-slate-700",
+  },
+  {
+    title: "License & Subscription",
+    href: "/institute-dashboard/license",
+    icon: BadgeCheck,
+    color: "from-emerald-400 to-green-600",
+    border: "border-emerald-500",
+    bg: "from-emerald-50 to-green-50",
+    text: "text-emerald-700",
   },
   {
     title: "Danger Zone",
@@ -182,7 +184,8 @@ export default function InstituteSidebar({
   const instituteName = isFaculty
     ? institute?.full_name || institute?.name || "Faculty"
     : institute?.institute_name || "Institute";
-  const { src: instituteLogo, onError: handleLogoError } = useInstituteLogoSrc(institute);
+  const { src: instituteLogo, onError: handleLogoError } =
+    useInstituteLogoSrc(institute);
 
   // Filter menu items based on role
   const filteredMenuItems = menuItems.filter((item) => {
@@ -210,7 +213,9 @@ export default function InstituteSidebar({
 
       {/* Top Header Section */}
       <div className="relative z-10 shrink-0 pb-4">
-        <div className={`flex items-center ${isOpen ? "gap-3 px-2" : "justify-center"}`}>
+        <div
+          className={`flex items-center ${isOpen ? "gap-3 px-2" : "justify-center"}`}
+        >
           <div className="relative">
             <div className="absolute inset-0 bg-indigo-500/20 blur-xl rounded-2xl" />
 

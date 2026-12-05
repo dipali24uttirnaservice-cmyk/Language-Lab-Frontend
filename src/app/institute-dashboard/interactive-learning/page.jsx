@@ -6,9 +6,6 @@ import {
   AudioWaveform,
   Plus,
   Search,
-  Edit3,
-  Eye,
-  Trash2,
   Loader2,
   RefreshCw,
   Send,
@@ -32,6 +29,7 @@ import { interactiveLearningApi } from "@/services/interactiveLearning/interacti
 import StatusModal from "@/app/components/molecules/StatusModal";
 import ConfirmModal from "@/app/components/molecules/ConfirmModal";
 import Pagination from "@/app/components/molecules/Pagination";
+import ActionIconButton from "@/components/molecules/ActionIconButton";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Cookies from "js-cookie";
@@ -583,7 +581,7 @@ export default function InteractiveLearningPage() {
       </div>
 
       {/* ================= DATA TABLE ================= */}
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="institute-table-shell">
         {loading ? (
           <div className="p-16 flex flex-col items-center justify-center text-center">
             <Loader2 className="w-10 h-10 animate-spin text-orange-500 mb-3" />
@@ -615,19 +613,18 @@ export default function InteractiveLearningPage() {
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div className="institute-table-scroll">
+            <table className="institute-table interactive-learning-table">
               <thead>
-                <tr className="bg-slate-50/75 border-b border-slate-100 text-slate-400 text-xs font-bold uppercase tracking-wider">
-                  <th className="py-4 px-6">Task Title & Details</th>
-                  <th className="py-4 px-6">Course & Topic</th>
-                  <th className="py-4 px-6">Paragraph Snippet</th>
-                  <th className="py-4 px-6 text-center">Retries</th>
-                  <th className="py-4 px-6 text-center">Assigned Scope</th>
-                  <th className="py-4 px-6 text-center">Actions</th>
+                <tr>
+                  <th className="min-w-[280px]">Task Title & Details</th>
+                  <th className="min-w-[220px]">Course & Topic</th>
+                  <th className="w-24 text-center">Retries</th>
+                  <th className="min-w-[150px] text-center">Assigned Scope</th>
+                  <th className="w-28 text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm font-medium">
+              <tbody>
                 {filteredTasks.map((task) => {
                   const courseTitle =
                     task.course_id?.course_name ||
@@ -636,34 +633,29 @@ export default function InteractiveLearningPage() {
                     "Course";
                   const topicTitle =
                     task.topic_id?.title || task.topic_title || "Topic";
-                  const snippet =
-                    task.paragraph?.length > 80
-                      ? task.paragraph.slice(0, 80) + "..."
-                      : task.paragraph;
 
                   return (
                     <tr
                       key={task._id}
-                      className="hover:bg-slate-50/60 transition-colors group"
+                      className="group"
                     >
                       {/* Title & Stats */}
-                      <td className="py-4 px-6">
+                      <td className="min-w-[280px]">
                         <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200/60 text-orange-600 flex items-center justify-center shrink-0 mt-0.5">
+                          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-orange-200/60 bg-orange-50 text-orange-600 transition-all group-hover:scale-105 group-hover:border-orange-300 group-hover:bg-orange-100">
                             <AudioWaveform className="w-5 h-5" />
                           </div>
                           <div>
-                            <p className="font-extrabold text-slate-900 group-hover:text-orange-600 transition-colors">
+                            <p className="font-extrabold leading-snug text-slate-900 transition-colors group-hover:text-orange-600">
                               {task.title}
                             </p>
-                            <div className="flex items-center gap-2 mt-1 text-xs text-slate-400">
-                              <span className="inline-flex items-center gap-1">
+                            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-100 bg-amber-50 px-2 py-1 font-semibold text-amber-700">
                                 <Award className="w-3.5 h-3.5 text-amber-500" />
                                 Min {task.min_accuracy || 75}%
                               </span>
-                              <span>•</span>
-                              <span className="inline-flex items-center gap-1">
-                                <Clock className="w-3.5 h-3.5 text-slate-400" />
+                              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-100 bg-sky-50 px-2 py-1 font-semibold text-sky-700">
+                                <Clock className="w-3.5 h-3.5 text-sky-500" />
                                 {task.target_wpm || 120} WPM
                               </span>
                             </div>
@@ -672,7 +664,7 @@ export default function InteractiveLearningPage() {
                       </td>
 
                       {/* Course & Topic */}
-                      <td className="py-4 px-6">
+                      <td>
                         <p className="text-slate-800 font-bold truncate max-w-[180px]">
                           {courseTitle}
                         </p>
@@ -681,22 +673,15 @@ export default function InteractiveLearningPage() {
                         </p>
                       </td>
 
-                      {/* Paragraph Snippet */}
-                      <td className="py-4 px-6 max-w-[280px]">
-                        <p className="text-xs text-slate-600 line-clamp-2 italic leading-relaxed">
-                          "{snippet}"
-                        </p>
-                      </td>
-
                       {/* Retries */}
-                      <td className="py-4 px-6 text-center">
-                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold text-xs">
+                      <td className="text-center">
+                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-orange-50 text-xs font-extrabold text-orange-700 transition-colors group-hover:bg-orange-100">
                           {task.max_retries || 3}
                         </span>
                       </td>
 
                       {/* Assigned Scope */}
-                      <td className="py-4 px-6 text-center">
+                      <td className="text-center">
                         {task.assigned_department ? (
                           <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             {task.assigned_department}
@@ -712,65 +697,38 @@ export default function InteractiveLearningPage() {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-4 px-6">
+                      <td>
                         <div className="flex items-center justify-center gap-2">
-                          <button
-                            onClick={() =>
-                              router.push(
-                                `/institute-dashboard/interactive-learning/assign/${task._id}`
-                              )
-                            }
-                            className="p-2.5 rounded-xl bg-violet-50 text-violet-600 hover:bg-violet-100 transition-colors cursor-pointer"
-                            title="Assign Task"
-                            aria-label="Assign Task"
-                          >
-                            <Users className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() => {
+                          <ActionIconButton
+                            onView={() => {
                               setSelectedTask(task);
                               setShowViewModal(true);
                             }}
-                            className="p-2.5 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors cursor-pointer"
-                            title="View Task"
-                            aria-label="View Task"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() =>
-                              router.push(
-                                `/institute-dashboard/interactive-learning/submissions/${task._id}`
-                              )
-                            }
-                            className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors cursor-pointer"
-                            title="View Submissions"
-                            aria-label="View Submissions"
-                          >
-                            <Send className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() => handleOpenEditModal(task)}
-                            className="p-2.5 rounded-xl bg-orange-50 text-orange-600 hover:bg-orange-100 transition-colors cursor-pointer"
-                            title="Edit Task"
-                            aria-label="Edit Task"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() =>
+                            onEdit={() => handleOpenEditModal(task)}
+                            onDelete={() =>
                               setDeleteModal({ open: true, id: task._id })
                             }
-                            className="p-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer"
-                            title="Delete Task"
-                            aria-label="Delete Task"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                            additionalActions={[
+                              {
+                                label: "Assign Task",
+                                Icon: Users,
+                                color: "bg-violet-500 hover:bg-violet-600",
+                                onClick: () =>
+                                  router.push(
+                                    `/institute-dashboard/interactive-learning/assign/${task._id}`,
+                                  ),
+                              },
+                              {
+                                label: "View Submissions",
+                                Icon: Send,
+                                color: "bg-emerald-500 hover:bg-emerald-600",
+                                onClick: () =>
+                                  router.push(
+                                    `/institute-dashboard/interactive-learning/submissions/${task._id}`,
+                                  ),
+                              },
+                            ]}
+                          />
                         </div>
                       </td>
                     </tr>
@@ -783,7 +741,13 @@ export default function InteractiveLearningPage() {
 
         {/* Pagination */}
         {pagination.total > limit && (
-          <div className="p-4 border-t border-slate-100 flex justify-end">
+          <div className="institute-table-footer">
+            <span className="text-sm text-slate-500">
+              Showing{" "}
+              {filteredTasks.length ? (page - 1) * limit + 1 : 0}
+              –{(page - 1) * limit + filteredTasks.length} of{" "}
+              {pagination.total}
+            </span>
             <Pagination
               currentPage={page}
               totalPages={Math.ceil(pagination.total / limit)}
@@ -1378,23 +1342,24 @@ export default function InteractiveLearningPage() {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
+                <div className="institute-table-shell">
+                  <div className="institute-table-scroll">
+                  <table className="institute-table">
                     <thead>
-                      <tr className="bg-slate-50 text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
-                        <th className="py-3 px-4">Student</th>
-                        <th className="py-3 px-4 text-center">Accuracy</th>
-                        <th className="py-3 px-4 text-center">Reading WPM</th>
-                        <th className="py-3 px-4 text-center">Attempts Used</th>
-                        <th className="py-3 px-4">Audio Playback</th>
-                        <th className="py-3 px-4 text-right">Submitted At</th>
+                      <tr>
+                        <th>Student</th>
+                        <th className="text-center">Accuracy</th>
+                        <th className="text-center">Reading WPM</th>
+                        <th className="text-center">Attempts Used</th>
+                        <th>Audio Playback</th>
+                        <th className="text-right">Submitted At</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody>
                       {submissions.map((sub, idx) => (
-                        <tr key={sub._id || idx} className="hover:bg-slate-50">
+                        <tr key={sub._id || idx}>
                           {/* Student Name & Roll */}
-                          <td className="py-3 px-4 font-bold text-slate-800">
+                          <td>
                             {sub.student_id?.name || "Student"}
                             <span className="block text-xs text-slate-400 font-normal">
                               {sub.student_id?.roll_no ||
@@ -1404,7 +1369,7 @@ export default function InteractiveLearningPage() {
                           </td>
 
                           {/* Accuracy Score */}
-                          <td className="py-3 px-4 text-center">
+                          <td className="text-center">
                             <span
                               className={`inline-block px-2.5 py-0.5 rounded-full font-extrabold text-xs ${(sub.accuracy_score || 0) >=
                                   (submissionsTask.min_accuracy || 75)
@@ -1417,18 +1382,18 @@ export default function InteractiveLearningPage() {
                           </td>
 
                           {/* WPM */}
-                          <td className="py-3 px-4 text-center font-bold text-slate-700">
+                          <td className="text-center">
                             {sub.wpm || sub.reading_speed || "--"} WPM
                           </td>
 
                           {/* Attempts */}
-                          <td className="py-3 px-4 text-center text-xs font-semibold text-slate-600">
+                          <td className="text-center">
                             {sub.attempts_count || 1} /{" "}
                             {submissionsTask.max_retries || 3}
                           </td>
 
                           {/* Audio Player */}
-                          <td className="py-3 px-4">
+                          <td>
                             {sub.audio_url ? (
                               <audio
                                 controls
@@ -1443,7 +1408,7 @@ export default function InteractiveLearningPage() {
                           </td>
 
                           {/* Date */}
-                          <td className="py-3 px-4 text-right text-xs text-slate-400">
+                          <td className="text-right">
                             {sub.createdAt
                               ? new Date(sub.createdAt).toLocaleDateString()
                               : "--"}
@@ -1452,6 +1417,7 @@ export default function InteractiveLearningPage() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               )}
 

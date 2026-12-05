@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import DataTable from "@/components/organisms/DataTable";
-import TableActions from "@/components/molecules/TableActions";
+import ActionIconButton from "@/components/molecules/ActionIconButton";
 import { studentApi } from "@/services/student/studentApi";
 import StatusModal from "@/components/molecules/StatusModal";
 import ConfirmModal from "@/components/molecules/ConfirmModal";
@@ -390,7 +390,7 @@ function StudentsPageContent() {
       title: "Actions",
       key: "actions",
       render: (row) => (
-        <TableActions
+        <ActionIconButton
           onView={() => handleView(row)}
           onEdit={isFaculty ? null : () => handleEdit(row._id)}
           onDelete={isFaculty ? null : () => handleDelete(row._id)}
@@ -572,14 +572,14 @@ function StudentsPageContent() {
             <h2 className="text-xl font-bold mb-4">
               Excel Preview ({previewData.length} Records)
             </h2>
-            <div className="flex-1 overflow-auto border rounded-xl">
+            <div className="institute-table-shell flex-1 overflow-auto">
               {" "}
-              <table className="w-full text-sm">
-                <thead className="bg-slate-100 sticky top-0">
+              <table className="institute-table">
+                <thead>
                   <tr>
                     {previewData.length > 0 &&
                       Object.keys(previewData[0]).map((key) => (
-                        <th key={key} className="p-3 text-left">
+                        <th key={key}>
                           {key}
                         </th>
                       ))}
@@ -588,9 +588,9 @@ function StudentsPageContent() {
 
                 <tbody>
                   {previewData.map((row, index) => (
-                    <tr key={index} className="border-t">
+                    <tr key={index}>
                       {Object.values(row).map((value, i) => (
-                        <td key={i} className="p-3">
+                        <td key={i}>
                           {value ? String(value) : "-"}
                         </td>
                       ))}

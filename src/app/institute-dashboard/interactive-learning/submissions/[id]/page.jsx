@@ -323,21 +323,20 @@ export default function InteractiveTaskSubmissionsPage() {
                 )}
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-slate-100">
-                <table className="w-full text-left border-collapse text-sm">
+              <div className="institute-table-shell">
+                <div className="institute-table-scroll">
+                  <table className="institute-table">
                   <thead>
-                    <tr className="bg-slate-50/80 text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
-                      <th className="py-3.5 px-4 pl-6">Student</th>
-                      <th className="py-3.5 px-4 text-center">Accuracy</th>
-                      <th className="py-3.5 px-4 text-center">Reading WPM</th>
-                      <th className="py-3.5 px-4 text-center">Attempts Used</th>
-                      <th className="py-3.5 px-4">Voice Playback</th>
-                      <th className="py-3.5 px-4 pr-6 text-right">
-                        Submitted At
-                      </th>
+                    <tr>
+                      <th>Student</th>
+                      <th className="text-center">Accuracy</th>
+                      <th className="text-center">Reading WPM</th>
+                      <th className="text-center">Attempts Used</th>
+                      <th>Voice Playback</th>
+                      <th className="text-right">Submitted At</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-sm">
+                  <tbody>
                     {filteredSubmissions.map((sub, idx) => {
                       const studentName =
                         sub.student_id?.full_name ||
@@ -353,10 +352,9 @@ export default function InteractiveTaskSubmissionsPage() {
                       return (
                         <tr
                           key={sub._id || idx}
-                          className="hover:bg-slate-50/80 transition-colors"
                         >
                           {/* Student Name & Roll */}
-                          <td className="py-3.5 px-4 pl-6 font-bold text-slate-800">
+                          <td>
                             {studentName}
                             {studentIdDisplay && (
                               <span className="block text-xs text-slate-400 font-normal">
@@ -366,7 +364,7 @@ export default function InteractiveTaskSubmissionsPage() {
                           </td>
 
                           {/* Accuracy Score */}
-                          <td className="py-3.5 px-4 text-center">
+                          <td className="text-center">
                             <span
                               className={`inline-block px-3 py-1 rounded-full font-extrabold text-xs ${
                                 isPassing
@@ -379,17 +377,17 @@ export default function InteractiveTaskSubmissionsPage() {
                           </td>
 
                           {/* WPM */}
-                          <td className="py-3.5 px-4 text-center font-bold text-slate-700">
+                          <td className="text-center">
                             {sub.wpm || sub.reading_speed || "--"} WPM
                           </td>
 
                           {/* Attempts */}
-                          <td className="py-3.5 px-4 text-center text-xs font-semibold text-slate-600">
+                          <td className="text-center">
                             {sub.attempts_count || 1} / {task?.max_retries || 3}
                           </td>
 
                           {/* Audio Player */}
-                          <td className="py-3.5 px-4">
+                          <td>
                             {sub.audio_url ? (
                               <audio
                                 controls
@@ -404,7 +402,7 @@ export default function InteractiveTaskSubmissionsPage() {
                           </td>
 
                           {/* Date */}
-                          <td className="py-3.5 px-4 pr-6 text-right text-xs text-slate-400 font-medium">
+                          <td className="text-right">
                             {sub.createdAt
                               ? new Date(sub.createdAt).toLocaleDateString()
                               : "--"}
@@ -413,7 +411,8 @@ export default function InteractiveTaskSubmissionsPage() {
                       );
                     })}
                   </tbody>
-                </table>
+                  </table>
+                </div>
               </div>
             )}
           </div>

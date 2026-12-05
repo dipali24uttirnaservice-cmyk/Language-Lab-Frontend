@@ -7,9 +7,6 @@ import StatusModal from "@/app/components/molecules/StatusModal";
 import {
   Plus,
   Search,
-  Edit3,
-  Eye,
-  Trash2,
   Loader2,
   FileText,
   RefreshCw,
@@ -26,6 +23,7 @@ import { courseApi } from "@/services/course/courseApi";
 import { topicApi } from "@/services/topic/topicApi";
 import ConfirmModal from "@/app/components/molecules/ConfirmModal";
 import Pagination from "@/app/components/molecules/Pagination";
+import ActionIconButton from "@/components/molecules/ActionIconButton";
 
 export default function PracticalManualPage() {
   const router = useRouter();
@@ -289,20 +287,20 @@ export default function PracticalManualPage() {
       </div>
 
       {/* ================= TABLE CONTAINER ================= */}
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
-            <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-400 uppercase text-xs font-bold tracking-wider">
+      <div className="institute-table-shell">
+        <div className="institute-table-scroll">
+          <table className="institute-table">
+            <thead>
               <tr>
-                <th className="p-4 text-left pl-6">Sr. No.</th>
-                <th className="p-4 text-left">Title & Attachment</th>
-                <th className="p-4 text-left">Course</th>
-                <th className="p-4 text-left">Topic</th>
-                <th className="p-4 text-center">Questions</th>
-                <th className="p-4 text-center pr-6">Actions</th>
+                <th>Sr. No.</th>
+                <th>Title & Attachment</th>
+                <th>Course</th>
+                <th>Topic</th>
+                <th className="text-center">Questions</th>
+                <th className="text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody>
               {loading ? (
                 <tr>
                   <td colSpan="6" className="text-center py-16">
@@ -326,13 +324,12 @@ export default function PracticalManualPage() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       key={manual._id}
-                      className="hover:bg-slate-50/80 transition-colors"
                     >
-                      <td className="p-4 pl-6 font-bold text-slate-400">
+                      <td>
                         {index + 1}
                       </td>
 
-                      <td className="p-4">
+                      <td>
                         <div className="font-bold text-slate-900">
                           {manual.title}
                         </div>
@@ -344,73 +341,52 @@ export default function PracticalManualPage() {
                         )}
                       </td>
 
-                      <td className="p-4 font-medium text-slate-600">
+                      <td>
                         {courseName || "-"}
                       </td>
 
-                      <td className="p-4 font-medium text-slate-600">
+                      <td>
                         {topicName || "-"}
                       </td>
 
-                      <td className="p-4 text-center">
+                      <td className="text-center">
                         <span className="px-3 py-1 rounded-full bg-orange-50 text-orange-600 font-bold text-xs inline-block">
                           {manual.questions?.length || 0} Questions
                         </span>
                       </td>
 
-                      <td className="p-4 pr-6">
+                      <td>
                         <div className="flex items-center justify-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleAssignManual(manual._id)}
-                            className="p-2.5 rounded-xl bg-violet-50 text-violet-600 hover:bg-violet-100 transition-colors"
-                            title="Assign Manual"
-                          >
-                            <Users className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() =>
+                          <ActionIconButton
+                            onView={() =>
                               router.push(
                                 `/institute-dashboard/practical-manual/view/${manual._id}`,
                               )
                             }
-                            className="p-2.5 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-                            title="View Manual"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() =>
-                              router.push(
-                                `/institute-dashboard/practical-manual/submissions/${manual._id}`,
-                              )
-                            }
-                            className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
-                            title="View Submissions"
-                          >
-                            <Send className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() =>
+                            onEdit={() =>
                               router.push(
                                 `/institute-dashboard/practical-manual/${manual._id}`,
                               )
                             }
-                            className="p-2.5 rounded-xl bg-orange-50 text-orange-600 hover:bg-orange-100 transition-colors"
-                            title="Edit Manual"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={() => handleDeleteManual(manual._id)}
-                            className="p-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors"
-                            title="Delete Manual"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                            onDelete={() => handleDeleteManual(manual._id)}
+                            additionalActions={[
+                              {
+                                label: "Assign Manual",
+                                Icon: Users,
+                                color: "bg-violet-500 hover:bg-violet-600",
+                                onClick: () => handleAssignManual(manual._id),
+                              },
+                              {
+                                label: "View Submissions",
+                                Icon: Send,
+                                color: "bg-emerald-500 hover:bg-emerald-600",
+                                onClick: () =>
+                                  router.push(
+                                    `/institute-dashboard/practical-manual/submissions/${manual._id}`,
+                                  ),
+                              },
+                            ]}
+                          />
                         </div>
                       </td>
                     </motion.tr>
@@ -431,7 +407,7 @@ export default function PracticalManualPage() {
         </div>
 
         {pagination.total > pagination.limit && (
-          <div className="flex items-center justify-between px-2 py-4">
+          <div className="institute-table-footer">
             <span className="text-sm text-slate-500">
               Showing {manuals.length ? (pagination.page - 1) * pagination.limit + 1 : 0}
               –{(pagination.page - 1) * pagination.limit + manuals.length} of {pagination.total}

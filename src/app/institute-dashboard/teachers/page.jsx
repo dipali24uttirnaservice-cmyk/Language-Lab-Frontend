@@ -11,8 +11,6 @@ import {
   Users,
   Search,
   Key,
-  Edit3,
-  Trash2,
   Mail,
   Phone,
   Copy,
@@ -32,6 +30,7 @@ import { facultyApi } from "@/services/faculty/facultyApi";
 import { courseApi } from "@/services/course/courseApi";
 import { studentApi } from "@/services/student/studentApi";
 import { studentLearningAccessApi } from "@/services/studentLearningAccess/studentLearningAccessApi";
+import ActionIconButton from "@/components/molecules/ActionIconButton";
 
 // Initial seed data matching the user's design prototype
 const DEFAULT_TEACHERS = [];
@@ -990,22 +989,22 @@ export default function TeachersPage() {
       </div>
 
       {/* ── Faculty Data Table ─────────────────────────── */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+      <div className="institute-table-shell">
+        <div className="institute-table-scroll">
+          <table className="institute-table">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                <th className="py-4 px-6">Faculty Member</th>
-                <th className="py-4 px-6">Assigned Departments</th>
-                <th className="py-4 px-6">Assigned Batches</th>
-                <th className="py-4 px-6">Courses</th>
-                <th className="py-4 px-6">Status</th>
-                <th className="py-4 px-6">Last Login</th>
-                <th className="py-4 px-6 text-right">Actions</th>
+              <tr>
+                <th>Faculty Member</th>
+                <th>Departments</th>
+                <th>Assigned Batches</th>
+                <th>Courses</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody>
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-slate-400">
@@ -1053,10 +1052,10 @@ export default function TeachersPage() {
                   return (
                     <tr
                       key={teacher._id}
-                      className="hover:bg-slate-50/80 transition-colors group"
+                      className="group"
                     >
                       {/* Faculty Member Info */}
-                      <td className="py-4 px-6">
+                      <td>
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-black text-sm shadow-md shadow-indigo-500/20">
                             {initial}
@@ -1082,7 +1081,7 @@ export default function TeachersPage() {
                       </td>
 
                       {/* Assigned Departments */}
-                      <td className="py-4 px-6">
+                      <td>
                         <div className="flex flex-wrap gap-1.5">
                           {(teacher.assigned_departments || []).length > 0 ? (
                             teacher.assigned_departments.map((dept) => (
@@ -1102,7 +1101,7 @@ export default function TeachersPage() {
                       </td>
 
                       {/* Assigned Batches */}
-                      <td className="py-4 px-6">
+                      <td>
                         <div className="flex flex-wrap gap-1.5">
                           {(teacher.assigned_batches || []).length > 0 ? (
                             teacher.assigned_batches.map((batch, idx) => (
@@ -1122,7 +1121,7 @@ export default function TeachersPage() {
                       </td>
 
                       {/* Assigned Courses */}
-                      <td className="py-4 px-6">
+                      <td>
                         <div className="flex flex-wrap gap-1.5">
                           {(teacher.assigned_courses || []).length > 0 ? (
                             teacher.assigned_courses.map((course) => (
@@ -1142,7 +1141,7 @@ export default function TeachersPage() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-4 px-6">
+                      <td>
                         <button
                           onClick={() => handleToggleStatus(teacher)}
                           title="Click to toggle active status"
@@ -1170,7 +1169,7 @@ export default function TeachersPage() {
                       </td>
 
                       {/* Last Login */}
-                      <td className="py-4 px-6 text-xs text-slate-500 font-medium">
+                      <td>
                         {teacher.last_login
                           ? new Date(teacher.last_login).toLocaleDateString(
                               "en-GB",
@@ -1184,54 +1183,31 @@ export default function TeachersPage() {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-4 px-6 text-right">
+                      <td className="text-right">
                         <div className="flex items-center justify-end gap-2">
-                          {/* View Credentials */}
-                          <button
-                            onClick={() => {
+                          <ActionIconButton
+                            onView={() => {
                               setSelectedTeacher(teacher);
                               setShowCredentialsModal(true);
                             }}
-                            title="View / Copy Credentials"
-                            aria-label="View Credentials"
-                            className="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100 transition-all cursor-pointer"
-                          >
-                            <Key size={16} />
-                          </button>
-
-                          {/* Assign Batch */}
-                          <button
-                            type="button"
-                            onClick={() => handleOpenAssignBatch(teacher)}
-                            title="Assign Batches & Scope"
-                            aria-label="Assign Batch"
-                            className="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100 transition-all cursor-pointer inline-flex items-center justify-center"
-                          >
-                            <Layers size={16} />
-                          </button>
-
-                          {/* Edit Details */}
-                          <Link
-                            href={`/institute-dashboard/teachers/register?id=${teacher._id}`}
-                            title="Edit Faculty Member"
-                            aria-label="Edit Faculty"
-                            className="p-2 rounded-xl text-slate-400 hover:text-amber-600 hover:bg-amber-50 border border-transparent hover:border-amber-100 transition-all cursor-pointer inline-flex items-center justify-center"
-                          >
-                            <Edit3 size={16} />
-                          </Link>
-
-                          {/* Delete Account */}
-                          <button
-                            onClick={() => {
+                            onEdit={() =>
+                              router.push(
+                                `/institute-dashboard/teachers/register?id=${teacher._id}`,
+                              )
+                            }
+                            onDelete={() => {
                               setSelectedTeacher(teacher);
                               setShowDeleteModal(true);
                             }}
-                            title="Delete Faculty Account"
-                            aria-label="Delete Faculty"
-                            className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-100 transition-all cursor-pointer"
-                          >
-                            <Trash2 size={16} />
-                          </button>
+                            additionalActions={[
+                              {
+                                label: "Assign Batches",
+                                Icon: Layers,
+                                color: "bg-violet-500 hover:bg-violet-600",
+                                onClick: () => handleOpenAssignBatch(teacher),
+                              },
+                            ]}
+                          />
                         </div>
                       </td>
                     </tr>
