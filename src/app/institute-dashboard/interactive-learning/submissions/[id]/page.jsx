@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import StatusModal from "@/app/components/molecules/StatusModal";
 import { interactiveLearningApi } from "@/services/interactiveLearning/interactiveLearningApi";
+import { resolveMediaUrl } from "@/utils/media";
 
 export default function InteractiveTaskSubmissionsPage() {
   const router = useRouter();
@@ -57,7 +58,10 @@ export default function InteractiveTaskSubmissionsPage() {
         setSubmissions(subData?.submissions || []);
         setUnsubmitted(subData?.unsubmitted || []);
       } catch (error) {
-        console.error("Failed to fetch interactive task submissions data:", error);
+        console.error(
+          "Failed to fetch interactive task submissions data:",
+          error,
+        );
       } finally {
         setLoading(false);
       }
@@ -117,7 +121,12 @@ export default function InteractiveTaskSubmissionsPage() {
       const enroll = s.enrollment_no?.toLowerCase() || "";
       const roll = s.roll_no?.toLowerCase() || "";
       const seg = s.segment?.toLowerCase() || "";
-      return name.includes(q) || enroll.includes(q) || roll.includes(q) || seg.includes(q);
+      return (
+        name.includes(q) ||
+        enroll.includes(q) ||
+        roll.includes(q) ||
+        seg.includes(q)
+      );
     });
   }, [unsubmitted, searchQuery]);
 
@@ -136,10 +145,15 @@ export default function InteractiveTaskSubmissionsPage() {
       {/* Back Navigation */}
       <div className="flex items-center justify-between">
         <button
-          onClick={() => router.push("/institute-dashboard/interactive-learning")}
+          onClick={() =>
+            router.push("/institute-dashboard/interactive-learning")
+          }
           className="group inline-flex items-center gap-2 text-slate-600 hover:text-orange-600 font-semibold text-sm transition-all bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-200 cursor-pointer"
         >
-          <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
+          <ArrowLeft
+            size={16}
+            className="transition-transform group-hover:-translate-x-1"
+          />
           Back to Speech Tasks
         </button>
       </div>
@@ -182,7 +196,8 @@ export default function InteractiveTaskSubmissionsPage() {
 
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium pt-1">
             <span>
-              Total Assigned: <strong className="text-slate-800">{totalAssigned}</strong>
+              Total Assigned:{" "}
+              <strong className="text-slate-800">{totalAssigned}</strong>
             </span>
             <span>•</span>
             <span className="text-emerald-700 font-semibold">
@@ -208,11 +223,20 @@ export default function InteractiveTaskSubmissionsPage() {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <CheckCircle2 size={15} className={activeTab === "submitted" ? "text-emerald-600" : "text-slate-400"} />
+              <CheckCircle2
+                size={15}
+                className={
+                  activeTab === "submitted"
+                    ? "text-emerald-600"
+                    : "text-slate-400"
+                }
+              />
               Submitted Students
               <span
                 className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                  activeTab === "submitted" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+                  activeTab === "submitted"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-slate-200 text-slate-600"
                 }`}
               >
                 {submissions.length}
@@ -228,11 +252,20 @@ export default function InteractiveTaskSubmissionsPage() {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Clock size={15} className={activeTab === "unsubmitted" ? "text-amber-600" : "text-slate-400"} />
+              <Clock
+                size={15}
+                className={
+                  activeTab === "unsubmitted"
+                    ? "text-amber-600"
+                    : "text-slate-400"
+                }
+              />
               Unsubmitted Students
               <span
                 className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                  activeTab === "unsubmitted" ? "bg-amber-100 text-amber-800" : "bg-slate-200 text-slate-600"
+                  activeTab === "unsubmitted"
+                    ? "bg-amber-100 text-amber-800"
+                    : "bg-slate-200 text-slate-600"
                 }`}
               >
                 {unsubmitted.length}
@@ -266,15 +299,20 @@ export default function InteractiveTaskSubmissionsPage() {
                 {submissions.length === 0 ? (
                   <div className="flex flex-col items-center gap-2">
                     <UserX className="w-8 h-8 text-slate-300" />
-                    <p className="text-slate-600 font-semibold">No speech submissions yet.</p>
+                    <p className="text-slate-600 font-semibold">
+                      No speech submissions yet.
+                    </p>
                     <p className="text-xs text-slate-400">
-                      Students who record and turn in their speech practice will appear here.
+                      Students who record and turn in their speech practice will
+                      appear here.
                     </p>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-2">
                     <Search className="w-8 h-8 text-slate-300" />
-                    <p className="text-slate-600 font-semibold">No submitted students matched your search.</p>
+                    <p className="text-slate-600 font-semibold">
+                      No submitted students matched your search.
+                    </p>
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
@@ -286,19 +324,20 @@ export default function InteractiveTaskSubmissionsPage() {
                 )}
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-slate-100">
-                <table className="w-full text-left border-collapse text-sm">
+              <div className="institute-table-shell">
+                <div className="institute-table-scroll">
+                  <table className="institute-table">
                   <thead>
-                    <tr className="bg-slate-50/80 text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
-                      <th className="py-3.5 px-4 pl-6">Student</th>
-                      <th className="py-3.5 px-4 text-center">Accuracy</th>
-                      <th className="py-3.5 px-4 text-center">Reading WPM</th>
-                      <th className="py-3.5 px-4 text-center">Attempts Used</th>
-                      <th className="py-3.5 px-4">Voice Playback</th>
-                      <th className="py-3.5 px-4 pr-6 text-right">Submitted At</th>
+                    <tr>
+                      <th>Student</th>
+                      <th className="text-center">Accuracy</th>
+                      <th className="text-center">Reading WPM</th>
+                      <th className="text-center">Attempts Used</th>
+                      <th>Voice Playback</th>
+                      <th className="text-right">Submitted At</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-sm">
+                  <tbody>
                     {filteredSubmissions.map((sub, idx) => {
                       const studentName =
                         sub.student_id?.full_name ||
@@ -312,9 +351,11 @@ export default function InteractiveTaskSubmissionsPage() {
                       const isPassing = accuracy >= (task?.min_accuracy || 75);
 
                       return (
-                        <tr key={sub._id || idx} className="hover:bg-slate-50/80 transition-colors">
+                        <tr
+                          key={sub._id || idx}
+                        >
                           {/* Student Name & Roll */}
-                          <td className="py-3.5 px-4 pl-6 font-bold text-slate-800">
+                          <td>
                             {studentName}
                             {studentIdDisplay && (
                               <span className="block text-xs text-slate-400 font-normal">
@@ -324,7 +365,7 @@ export default function InteractiveTaskSubmissionsPage() {
                           </td>
 
                           {/* Accuracy Score */}
-                          <td className="py-3.5 px-4 text-center">
+                          <td className="text-center">
                             <span
                               className={`inline-block px-3 py-1 rounded-full font-extrabold text-xs ${
                                 isPassing
@@ -337,21 +378,21 @@ export default function InteractiveTaskSubmissionsPage() {
                           </td>
 
                           {/* WPM */}
-                          <td className="py-3.5 px-4 text-center font-bold text-slate-700">
+                          <td className="text-center">
                             {sub.wpm || sub.reading_speed || "--"} WPM
                           </td>
 
                           {/* Attempts */}
-                          <td className="py-3.5 px-4 text-center text-xs font-semibold text-slate-600">
+                          <td className="text-center">
                             {sub.attempts_count || 1} / {task?.max_retries || 3}
                           </td>
 
                           {/* Audio Player */}
-                          <td className="py-3.5 px-4">
+                          <td>
                             {sub.audio_url ? (
                               <audio
                                 controls
-                                src={sub.audio_url}
+                                src={resolveMediaUrl(sub.audio_url)}
                                 className="h-8 w-48"
                               />
                             ) : (
@@ -362,7 +403,7 @@ export default function InteractiveTaskSubmissionsPage() {
                           </td>
 
                           {/* Date */}
-                          <td className="py-3.5 px-4 pr-6 text-right text-xs text-slate-400 font-medium">
+                          <td className="text-right">
                             {sub.createdAt
                               ? new Date(sub.createdAt).toLocaleDateString()
                               : "--"}
@@ -371,7 +412,8 @@ export default function InteractiveTaskSubmissionsPage() {
                       );
                     })}
                   </tbody>
-                </table>
+                  </table>
+                </div>
               </div>
             )}
           </div>
@@ -386,7 +428,8 @@ export default function InteractiveTaskSubmissionsPage() {
                 </div>
                 <div>
                   <p className="font-bold text-slate-800">
-                    {unsubmitted.length} pending student{unsubmitted.length === 1 ? "" : "s"}
+                    {unsubmitted.length} pending student
+                    {unsubmitted.length === 1 ? "" : "s"}
                   </p>
                   <p className="text-slate-500 text-[11px]">
                     These students have not recorded their speech practice yet.
@@ -414,7 +457,9 @@ export default function InteractiveTaskSubmissionsPage() {
                 {unsubmitted.length === 0 ? (
                   <div className="flex flex-col items-center gap-2">
                     <UserCheck className="w-10 h-10 text-emerald-500" />
-                    <p className="text-emerald-700 font-bold text-base">Great job!</p>
+                    <p className="text-emerald-700 font-bold text-base">
+                      Great job!
+                    </p>
                     <p className="text-xs text-slate-500">
                       All assigned students have completed this speech task.
                     </p>
@@ -422,7 +467,9 @@ export default function InteractiveTaskSubmissionsPage() {
                 ) : (
                   <div className="flex flex-col items-center gap-2">
                     <Search className="w-8 h-8 text-slate-300" />
-                    <p className="text-slate-600 font-semibold">No unsubmitted students matched your search.</p>
+                    <p className="text-slate-600 font-semibold">
+                      No unsubmitted students matched your search.
+                    </p>
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
@@ -491,7 +538,9 @@ export default function InteractiveTaskSubmissionsPage() {
         type={notificationModal.type}
         title={notificationModal.title}
         message={notificationModal.message}
-        onClose={() => setNotificationModal((prev) => ({ ...prev, open: false }))}
+        onClose={() =>
+          setNotificationModal((prev) => ({ ...prev, open: false }))
+        }
       />
     </div>
   );

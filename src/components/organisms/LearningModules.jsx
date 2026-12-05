@@ -31,7 +31,10 @@ export default function LearningModules({ courseId, courseName }) {
         const res = await courseApi.getModuleCount(courseId);
         // API → { success: true, data: { module_counts: { video, audio, text, vocabulary, exercise } } }
         const counts = res.data?.data?.module_counts || {};
-        console.log(`[ModuleCount] GET /module/course/${courseId}/count ->`, counts);
+        console.log(
+          `[ModuleCount] GET /module/course/${courseId}/count ->`,
+          counts,
+        );
         // Merge instead of replacing — the Task/Practical Manual effect
         // below sets its own counts independently (and can resolve first),
         // so overwriting the whole object here was wiping those two out
@@ -88,7 +91,10 @@ export default function LearningModules({ courseId, courseName }) {
       })
       .catch((err) => {
         if (err?.response?.status !== 401) {
-          console.error("[InteractiveLearningCount] Failed:", err?.response?.status);
+          console.error(
+            "[InteractiveLearningCount] Failed:",
+            err?.response?.status,
+          );
         }
       });
   }, [courseId]);
@@ -172,7 +178,6 @@ export default function LearningModules({ courseId, courseName }) {
       />
 
       <div className="max-w-7xl mx-auto px-6 py-12 relative z-10 space-y-12">
-
         {/* CARDS GRID SYSTEM */}
         <motion.div
           initial="hidden"
@@ -181,8 +186,8 @@ export default function LearningModules({ courseId, courseName }) {
             hidden: { opacity: 0 },
             visible: {
               opacity: 1,
-              transition: { staggerChildren: 0.08 }
-            }
+              transition: { staggerChildren: 0.08 },
+            },
           }}
           className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6"
         >
@@ -194,12 +199,16 @@ export default function LearningModules({ courseId, courseName }) {
                 key={module.type}
                 variants={{
                   hidden: { opacity: 0, y: 30 },
-                  visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100 } }
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    transition: { type: "spring", stiffness: 100 },
+                  },
                 }}
                 whileHover={{
                   y: -10,
                   scale: 1.03,
-                  boxShadow: `0 20px 30px -10px ${module.shadowColor}, 0 1px 3px 0 rgba(0,0,0,0.05)`
+                  boxShadow: `0 20px 30px -10px ${module.shadowColor}, 0 1px 3px 0 rgba(0,0,0,0.05)`,
                 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => {
@@ -245,15 +254,19 @@ export default function LearningModules({ courseId, courseName }) {
                 </div>
 
                 <div className="mt-6 flex justify-end">
-                  <div className={`h-8 w-8 rounded-full bg-slate-50 group-hover:bg-gradient-to-br ${module.color} flex items-center justify-center text-slate-400 group-hover:text-white border border-slate-100 transition-all duration-300 shadow-sm`}>
-                    <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                  <div
+                    className={`h-8 w-8 rounded-full bg-slate-50 group-hover:bg-gradient-to-br ${module.color} flex items-center justify-center text-slate-400 group-hover:text-white border border-slate-100 transition-all duration-300 shadow-sm`}
+                  >
+                    <ChevronRight
+                      size={16}
+                      className="group-hover:translate-x-0.5 transition-transform"
+                    />
                   </div>
                 </div>
               </motion.div>
             );
           })}
         </motion.div>
-
       </div>
     </div>
   );
