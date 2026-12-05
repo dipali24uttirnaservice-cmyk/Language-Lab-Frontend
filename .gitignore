@@ -54,4 +54,10 @@ tests/home.spec.js
 .gitignore
 tests/institute-login.spec.js
 tests/institute-e2e-journey.spec.js
-D:\code drift\language lab\Language-Lab-Frontend\tests
+/tests
+tests/auth-guards.spec.js
+tests/modules/students.spec.js
+tests/modules/faculty.spec.js
+tests/helpers/auth.js
+tests/student-e2e-journey.spec.js
+tests/student-login.spec.js
