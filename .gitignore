@@ -61,4 +61,4 @@ tests/modules/faculty.spec.js
 tests/helpers/auth.js
 tests/student-e2e-journey.spec.js
 tests/student-login.spec.js
-ecosyste.config.*
+ecosystem.config.*
