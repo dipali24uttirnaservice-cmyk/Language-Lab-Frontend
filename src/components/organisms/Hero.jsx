@@ -4,10 +4,11 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Sparkles } from "lucide-react";
 import { useFeaturedInstitute } from "@/hooks/useFeaturedInstitute";
+import { resolveMediaUrl } from "@/utils/media";
 
 const DEFAULT_INSTITUTE_LOGO = "/collage-logo.png";
 
-const HERO_CAROUSEL_IMAGES = [
+const DEFAULT_CAROUSEL_IMAGES = [
   "/mit/State-Level-Compition-Technofair-1.jpeg",
   "/mit/Traning-And-Placement.jpeg",
   "/mit/computer-1.jpg",
@@ -16,27 +17,42 @@ const HERO_CAROUSEL_IMAGES = [
   "/mit/images.jpeg",
 ];
 
+const DEFAULT_DESCRIPTION =
+  "Matoshri Institute of Technology, located in Dhanore, Yeola (Nashik district, Maharashtra), is a rural technical school founded in 2009. It is approved by the AICTE and offers diploma and non-AICTE design programs.";
+
 export default function Hero() {
   const institute = useFeaturedInstitute();
+  const lp = institute?.landing_page || {};
   const [slide, setSlide] = useState(0);
 
-  // The institute's logo is AWS/CDN-hosted, a host next/image's optimizer
-  // doesn't allow-list in production (see next.config.mjs) — without a
-  // fallback that 400s into a broken-image icon instead of the placeholder.
-  const [logoSrc, setLogoSrc] = useState(
-    institute?.logo || DEFAULT_INSTITUTE_LOGO,
-  );
+  const preferredLogo =
+    (lp.logo_url ? resolveMediaUrl(lp.logo_url) : "") ||
+    institute?.logo ||
+    DEFAULT_INSTITUTE_LOGO;
+
+  const [logoSrc, setLogoSrc] = useState(preferredLogo);
 
   useEffect(() => {
-    setLogoSrc(institute?.logo || DEFAULT_INSTITUTE_LOGO);
-  }, [institute?.logo]);
+    setLogoSrc(preferredLogo);
+  }, [preferredLogo]);
+
+  const carouselImages =
+    Array.isArray(lp.carousel_images) && lp.carousel_images.length > 0
+      ? lp.carousel_images
+          .map((p) => (p.startsWith("/media/") ? resolveMediaUrl(p) : p))
+          .filter(Boolean)
+      : DEFAULT_CAROUSEL_IMAGES;
+
+  useEffect(() => {
+    setSlide(0);
+  }, [carouselImages.length]);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setSlide((prev) => (prev + 1) % HERO_CAROUSEL_IMAGES.length);
+      setSlide((prev) => (prev + 1) % carouselImages.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, []);
+  }, [carouselImages.length]);
 
   return (
     <section className="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-gradient-to-br from-orange-50 via-white to-red-50">
@@ -47,7 +63,7 @@ export default function Hero() {
       <div className="absolute inset-0 opacity-[0.035] bg-[radial-gradient(#000_1px,transparent_1px)] bg-size-[26px_26px] pointer-events-none" />
 
       {/* TOP: Hero content */}
-      <div className="relative z-10 mx-auto max-w-7xl w-full px-6 sm:px-10 lg:px-16 pt-12 pb-10 grid lg:grid-cols-2 gap-10 items-center">
+      <div className="relative z-10 mx-auto max-w-7xl w-full px-6 sm:px-10 lg:px-16 pt-28 pb-12 grid lg:grid-cols-2 gap-10 items-center">
         {/* LEFT: Text panel */}
         <div className="flex flex-col">
           {/* Top pill badge */}
@@ -75,7 +91,7 @@ export default function Hero() {
           </div>
 
           <h1 className="mt-1 max-w-lg text-3xl md:text-4xl xl:text-5xl font-extrabold leading-[1.1] tracking-tighter text-slate-900 drop-shadow-sm">
-            {institute?.institute_name || (
+            {lp.title || institute?.institute_name || (
               <>
                 Your Personal <span className="text-red-500">AI</span>{" "}
                 <span className="bg-gradient-to-r from-orange-500 via-amber-500 to-emerald-600 bg-clip-text text-transparent">
@@ -86,10 +102,7 @@ export default function Hero() {
           </h1>
 
           <p className="mt-3 text-base text-slate-600 max-w-md leading-relaxed">
-            Matoshri Institute of Technology, located in Dhanore, Yeola (Nashik
-            district, Maharashtra), is a rural technical school founded in 2009.
-            It is approved by the AICTE and offers diploma and non-AICTE design
-            programs.
+            {lp.description || DEFAULT_DESCRIPTION}
           </p>
         </div>
 
@@ -97,13 +110,14 @@ export default function Hero() {
         <div className="relative">
           <div className="absolute -inset-6 bg-gradient-to-tr from-amber-400/25 to-orange-400/25 blur-3xl rounded-full -z-10" />
           <div className="relative h-80 md:h-112 overflow-hidden rounded-3xl border-2 border-white shadow-[0_25px_60px_rgba(0,0,0,0.18)] ring-1 ring-black/5 transition-transform duration-500 hover:scale-[1.015]">
-            {HERO_CAROUSEL_IMAGES.map((src, idx) => (
+            {carouselImages.map((src, idx) => (
               <Image
-                key={src}
+                key={`${idx}-${src}`}
                 src={src}
-                alt={institute?.institute_name || "Institute campus"}
+                alt={lp.title || institute?.institute_name || "Institute campus"}
                 fill
                 priority={idx === 0}
+                unoptimized
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className={`object-cover transition-opacity duration-1000 ${
                   idx === slide ? "opacity-100" : "opacity-0"
@@ -113,11 +127,11 @@ export default function Hero() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
             <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 bg-white/90 backdrop-blur border border-amber-200 text-amber-700 px-3 py-1 rounded-full text-sm font-bold shadow-sm">
               <Sparkles size={12} />
-              Featured Institute
+              {lp.carousel_badge || "Featured Institute"}
             </div>
             {/* Carousel dots */}
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
-              {HERO_CAROUSEL_IMAGES.map((_, idx) => (
+              {carouselImages.map((_, idx) => (
                 <button
                   key={idx}
                   onClick={() => setSlide(idx)}

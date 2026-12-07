@@ -463,7 +463,7 @@ function InteractiveStudioContent() {
         title: "Evaluation Failed",
         message:
           err?.response?.data?.message ||
-          "Vosk speech analysis could not process the audio. Please try speaking again.",
+          "speech analysis could not process the audio. Please try speaking again.",
       });
     }
   };
@@ -681,10 +681,10 @@ function InteractiveStudioContent() {
               <span
                 key={i}
                 className={`w-2 h-2 rounded-full transition-all ${i === currentIndex
-                    ? "bg-orange-500 w-4"
-                    : i < currentIndex
-                      ? "bg-emerald-500"
-                      : "bg-slate-200"
+                  ? "bg-orange-500 w-4"
+                  : i < currentIndex
+                    ? "bg-emerald-500"
+                    : "bg-slate-200"
                   }`}
               />
             ))}
@@ -749,8 +749,8 @@ function InteractiveStudioContent() {
               }}
               disabled={recordingState === "recording"}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${isPacerPracticing
-                  ? "bg-amber-600 text-white border-amber-700 shadow-md animate-pulse"
-                  : "bg-white text-slate-700 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 border-slate-200"
+                ? "bg-amber-600 text-white border-amber-700 shadow-md animate-pulse"
+                : "bg-white text-slate-700 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 border-slate-200"
                 }`}
             >
               {isPacerPracticing ? (
@@ -769,8 +769,8 @@ function InteractiveStudioContent() {
               type="button"
               onClick={handleToggleTTS}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${isSpeakingTTS
-                  ? "bg-orange-600 text-white border-orange-700 shadow-md animate-pulse"
-                  : "bg-orange-50 text-orange-700 hover:bg-orange-100 border-orange-200"
+                ? "bg-orange-600 text-white border-orange-700 shadow-md animate-pulse"
+                : "bg-orange-50 text-orange-700 hover:bg-orange-100 border-orange-200"
                 }`}
             >
               {isSpeakingTTS ? (
@@ -834,10 +834,10 @@ function InteractiveStudioContent() {
                   <span
                     key={idx}
                     className={`inline-block mx-1 px-1.5 py-0.5 rounded-lg transition-all duration-150 select-none ${isActive
-                        ? "bg-orange-500 text-white font-extrabold scale-110 shadow-lg shadow-orange-500/30 ring-2 ring-orange-300 z-10"
-                        : isPacerPast
-                          ? "bg-orange-100/70 text-slate-900 font-medium"
-                          : "text-slate-800 hover:bg-orange-50 hover:text-orange-700"
+                      ? "bg-orange-500 text-white font-extrabold scale-110 shadow-lg shadow-orange-500/30 ring-2 ring-orange-300 z-10"
+                      : isPacerPast
+                        ? "bg-orange-100/70 text-slate-900 font-medium"
+                        : "text-slate-800 hover:bg-orange-50 hover:text-orange-700"
                       }`}
                   >
                     {item.word}
@@ -908,16 +908,16 @@ function InteractiveStudioContent() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className={`p-6 rounded-2xl border flex flex-col md:flex-row items-center justify-between gap-6 ${isPassed
-                ? "bg-emerald-50/60 border-emerald-200"
-                : "bg-amber-50/60 border-amber-200"
+              ? "bg-emerald-50/60 border-emerald-200"
+              : "bg-amber-50/60 border-amber-200"
               }`}
           >
             {/* Accuracy Speedo / Circular Gauge */}
             <div className="flex items-center gap-4">
               <div
                 className={`w-20 h-20 rounded-2xl flex flex-col items-center justify-center font-black text-white shadow-lg ${isPassed
-                    ? "bg-gradient-to-br from-emerald-500 to-green-600 shadow-emerald-500/20"
-                    : "bg-gradient-to-br from-amber-500 to-orange-600 shadow-amber-500/20"
+                  ? "bg-gradient-to-br from-emerald-500 to-green-600 shadow-emerald-500/20"
+                  : "bg-gradient-to-br from-amber-500 to-orange-600 shadow-amber-500/20"
                   }`}
               >
                 <span className="text-2xl leading-none">{evaluation.accuracy_score}%</span>
@@ -1034,7 +1034,7 @@ function InteractiveStudioContent() {
                 className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white px-8 py-3.5 rounded-2xl font-black text-base shadow-xl shadow-orange-500/25 border-b-4 border-orange-700 flex items-center gap-2.5 cursor-pointer transition-all"
               >
                 <Sparkles className="w-5 h-5" />
-                Analyze dfd
+                Analyze
               </motion.button>
             </div>
           )}
@@ -1043,7 +1043,7 @@ function InteractiveStudioContent() {
             <div className="flex flex-col items-center space-y-3 py-6">
               <Loader2 className="w-10 h-10 animate-spin text-orange-500" />
               <p className="text-sm font-black text-slate-800">
-                Vosk AI is analyzing your speech pronunciation...
+                Uttirna digilab AI is analyzing your speech pronunciation...
               </p>
               <p className="text-xs text-slate-400">
                 Matching Indian English acoustic patterns and computing fluency...
@@ -1062,8 +1062,8 @@ function InteractiveStudioContent() {
                 onClick={handleRetry}
                 disabled={attemptsUsed >= maxRetries}
                 className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all border ${attemptsUsed >= maxRetries
-                    ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
-                    : "bg-white text-slate-700 hover:bg-slate-50 border-slate-200 shadow-sm cursor-pointer"
+                  ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+                  : "bg-white text-slate-700 hover:bg-slate-50 border-slate-200 shadow-sm cursor-pointer"
                   }`}
               >
                 <RotateCcw className="w-4 h-4" />
