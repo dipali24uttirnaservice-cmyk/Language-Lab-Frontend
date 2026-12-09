@@ -2,51 +2,39 @@
 
 import { useEffect, useState } from "react";
 import { publicInstituteApi } from "@/services/institute/publicInstituteApi";
-import { getDomain } from "@/utils/getDomain";
+import { resolveMediaUrl } from "@/utils/media";
 
-// Fallback ID when running without a subdomain (e.g., localhost:3000 or main landing page)
-const FALLBACK_INSTITUTE_ID = "6a38e1d3bb9f88682d4363d7";
-
+// Loads the featured institute (including its local-DB landing_page settings)
+// from the public institute list endpoint without firing a nonexistent
+// /subdomain/:subdomain request.
 export function useFeaturedInstitute() {
   const [institute, setInstitute] = useState(null);
 
   useEffect(() => {
-    const domainUrl = getDomain();
-
-    if (domainUrl) {
-      // Extract subdomain (e.g. "abc" from "https://abc.languagelab.com")
-      const parsedHost = domainUrl.replace(/^https?:\/\//, ""); // "abc.languagelab.com"
-      const subdomain = parsedHost.split(".")[0];
-
-      publicInstituteApi
-        .getBySubdomain(subdomain)
-        .then((res) => setInstitute(res?.data?.data ?? null))
-        .catch(() => {
-          // Fallback if subdomain fetch fails
-          publicInstituteApi
-            .getById(FALLBACK_INSTITUTE_ID)
-            .then((res) => setInstitute(res?.data?.data ?? null))
-            .catch(() => setInstitute(null));
-        });
-    } else {
-      // Fallback for localhost / default base domain
-      publicInstituteApi
-        .getById(FALLBACK_INSTITUTE_ID)
-        .then((res) => setInstitute(res?.data?.data ?? null))
-        .catch(() => setInstitute(null));
-    }
+    publicInstituteApi
+      .getPublicList()
+      .then((res) => {
+        const list = res?.data?.data ?? [];
+        setInstitute(list[0] ?? null);
+      })
+      .catch(() => setInstitute(null));
   }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && institute?.logo) {
-      let iconLink = document.querySelector("link[rel~='icon']");
-      if (!iconLink) {
-        iconLink = document.createElement("link");
-        iconLink.rel = "icon";
-        document.head.appendChild(iconLink);
-      }
-      iconLink.href = institute.logo;
+    if (typeof window === "undefined" || !institute) return;
+    const customLogo = institute?.landing_page?.logo_url
+      ? resolveMediaUrl(institute.landing_page.logo_url)
+      : "";
+    const iconHref = customLogo || institute.logo;
+    if (!iconHref) return;
+
+    let iconLink = document.querySelector("link[rel~='icon']");
+    if (!iconLink) {
+      iconLink = document.createElement("link");
+      iconLink.rel = "icon";
+      document.head.appendChild(iconLink);
     }
+    iconLink.href = iconHref;
   }, [institute]);
 
   return institute;

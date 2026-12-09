@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 
@@ -16,7 +16,7 @@ import { progressApi } from "@/services/progress/progressApi";
 import { useParams } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 
-export default function TopicPage() {
+function TopicPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -44,7 +44,10 @@ const topicName = searchParams.get("topicName");
 
   useEffect(() => {
   if (!courseId) {
+    // No standalone "no course selected" page anymore — bounce straight to
+    // the dashboard instead of leaving the student on a dead-end screen.
     setLoading(false);
+    router.replace("/dashboard");
     return;
   }
 
@@ -55,9 +58,14 @@ const topicName = searchParams.get("topicName");
 const fetchTopics = async () => {
   try {
     const response = await topicApi.getTopics(courseId);
-    setTopics(response.data.data || []);
+    const fetchedTopics = response.data.data || [];
+    console.log(
+      `[topics] GET /topic?course_id=${courseId} -> ${fetchedTopics.length} topic(s)`,
+      response.data,
+    );
+    setTopics(fetchedTopics);
   } catch (error) {
-    console.error(error);
+    console.error(`[topics] GET /topic?course_id=${courseId} failed:`, error);
   } finally {
     setLoading(false);
   }
@@ -91,28 +99,14 @@ const fetchCourseProgress = async () => {
 
   if (!courseId) {
     return (
-      <div className="h-[70vh] flex flex-col items-center justify-center text-center gap-4">
-        <div className="h-16 w-16 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-500">
-          <BookOpen size={28} />
-        </div>
-        <div>
-          <h2 className="text-lg font-black text-slate-800">No course selected</h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Pick a course from your Learning Journey to see its topics.
-          </p>
-        </div>
-        <button
-          onClick={() => router.push("/dashboard")}
-          className="mt-2 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg hover:scale-105 transition-all"
-        >
-          Go to Dashboard
-        </button>
+      <div className="h-[70vh] flex items-center justify-center">
+        <div className="h-12 w-12 rounded-full border-4 border-orange-500 border-t-transparent animate-spin" />
       </div>
     );
   }
 
 return (
-  <div className="relative min-h-screen overflow-hidden p-2">
+  <div className="relative min-h-screen overflow-hidden p-6">
 
 
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -121,99 +115,28 @@ return (
       <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-amber-50" />
 
       {/* Top Left Orb */}
-      <motion.div
-        animate={{
-          y: [0, -30, 0],
-          x: [0, 20, 0],
+      <div
+        className="absolute -top-32 -left-32 h-[350px] w-[350px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(251, 146, 60, 0.22) 0%, rgba(252, 211, 77, 0.1) 55%, transparent 75%)",
         }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-        }}
-        className="
-          absolute
-          -top-32
-          -left-32
-          h-[350px]
-          w-[350px]
-          rounded-full
-          bg-gradient-to-br
-          from-orange-400/30
-          to-amber-300/20
-          blur-3xl
-        "
       />
 
       {/* Bottom Right Orb */}
-      <motion.div
-        animate={{
-          y: [0, 30, 0],
-          x: [0, -20, 0],
+      <div
+        className="absolute bottom-0 right-0 h-[400px] w-[400px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(253, 186, 116, 0.18) 0%, rgba(253, 224, 71, 0.08) 55%, transparent 75%)",
         }}
-        transition={{
-          duration: 12,
-          repeat: Infinity,
-        }}
-        className="
-          absolute
-          bottom-0
-          right-0
-          h-[400px]
-          w-[400px]
-          rounded-full
-          bg-gradient-to-br
-          from-orange-300/20
-          to-yellow-300/20
-          blur-3xl
-        "
       />
 
-      {/* Floating Sphere */}
-      <motion.div
-        animate={{
-          y: [0, -25, 0],
-          rotate: [0, 360],
-        }}
-        transition={{
-          duration: 12,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-        className="
-          absolute
-          top-20
-          right-44
-          h-16
-          w-16
-          rounded-full
-          bg-gradient-to-br
-          from-orange-500
-          to-amber-400
-          shadow-xl
-        "
-      />
+      {/* Static Sphere */}
+      <div className="absolute top-20 right-44 h-16 w-16 rounded-full bg-gradient-to-br from-orange-500 to-amber-400 shadow-xl opacity-80" />
 
-      {/* Rotating Ring */}
-      <motion.div
-        animate={{
-          rotate: [0, 360],
-        }}
-        transition={{
-          duration: 25,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-        className="
-          absolute
-          top-10
-          right-10
-          h-48
-          w-48
-          rounded-full
-          border-[16px]
-          border-orange-300/50
-        "
-      />
+      {/* Static Ring */}
+      <div className="absolute top-10 right-10 h-48 w-48 rounded-full border-[16px] border-orange-300/50" />
 
       {/* Decorative Grid */}
       <div
@@ -388,7 +311,9 @@ return (
               <div className="mt-2 flex items-center gap-3">
 
                 <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-600">
-                  {topic.subtopic_count} Subtopics
+                  {type === "interactive_learning"
+                    ? "Interactive Reading"
+                    : `${topic.subtopic_count} Subtopics`}
                 </span>
 
                 <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-600">
@@ -479,4 +404,12 @@ return (
     </div>
   </div>
 );
+}
+
+export default function TopicPage() {
+  return (
+    <Suspense fallback={null}>
+      <TopicPageContent />
+    </Suspense>
+  );
 }

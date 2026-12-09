@@ -116,3 +116,65 @@ summary {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@layer components {
+  .institute-table-shell {
+    @apply overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-md;
+  }
+
+  .institute-table-scroll {
+    @apply overflow-x-auto;
+  }
+
+  .institute-table {
+    @apply min-w-full border-collapse text-left;
+  }
+
+  .institute-table thead {
+    @apply sticky top-0 z-20;
+  }
+
+  .institute-table thead tr {
+    @apply border-b border-orange-700 bg-gradient-to-r from-orange-500 to-amber-600;
+  }
+
+  .institute-table th {
+    @apply whitespace-nowrap px-6 py-4 text-left text-xs font-black uppercase tracking-wider text-white;
+  }
+
+  .institute-table tbody tr {
+    @apply border-b border-orange-100 transition-colors;
+  }
+
+  .institute-table tbody tr:nth-child(odd) {
+    @apply bg-white;
+  }
+
+  .institute-table tbody tr:nth-child(even) {
+    @apply bg-[#FFF8F4];
+  }
+
+  .institute-table tbody tr:hover {
+    @apply bg-orange-50;
+  }
+
+  .interactive-learning-table tbody tr {
+    @apply transition-all duration-200;
+  }
+
+  .interactive-learning-table tbody tr:hover td:first-child {
+    box-shadow: inset 4px 0 0 #f97316;
+  }
+
+  .institute-table td {
+    @apply px-6 py-4 text-sm align-middle text-[#5C4033];
+  }
+
+  .institute-table td:first-child {
+    @apply font-semibold text-[#3C1E0A];
+  }
+
+  .institute-table-footer {
+    @apply flex flex-wrap items-center justify-between gap-4 border-t border-orange-100 bg-white px-6 py-4;
+  }
+}

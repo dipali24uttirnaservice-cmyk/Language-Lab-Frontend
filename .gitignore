@@ -39,3 +39,26 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+playwright.config.js
+tests/example.spec.js
+tests/home.spec.js
+.gitignore
+.gitignore
+tests/institute-login.spec.js
+tests/institute-e2e-journey.spec.js
+/tests
+tests/auth-guards.spec.js
+tests/modules/students.spec.js
+tests/modules/faculty.spec.js
+tests/helpers/auth.js
+tests/student-e2e-journey.spec.js
+tests/student-login.spec.js
+ecosystem.config.*

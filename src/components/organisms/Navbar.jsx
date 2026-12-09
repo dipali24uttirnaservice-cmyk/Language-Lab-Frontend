@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import {
@@ -9,6 +10,7 @@ import {
   Building2,
 } from "lucide-react";
 import { useFeaturedInstitute } from "@/hooks/useFeaturedInstitute";
+import { resolveMediaUrl } from "@/utils/media";
 
 const DEFAULT_INSTITUTE_LOGO = "/collage-logo.png";
 
@@ -17,6 +19,19 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [currentLang, setCurrentLang] = useState({ code: "EN", flag: "🇺🇸" });
   const institute = useFeaturedInstitute();
+
+  const preferredLogo =
+    (institute?.landing_page?.logo_url
+      ? resolveMediaUrl(institute.landing_page.logo_url)
+      : "") ||
+    institute?.logo ||
+    DEFAULT_INSTITUTE_LOGO;
+
+  const [logoSrc, setLogoSrc] = useState(preferredLogo);
+
+  useEffect(() => {
+    setLogoSrc(preferredLogo);
+  }, [preferredLogo]);
 
   const languages = [
     { name: "English", code: "EN", flag: "🇺🇸" },
@@ -32,13 +47,20 @@ export default function Navbar() {
           
           {/* Brand Logo - Font size increased to text-2xl/3xl */}
           <Link href="/" className="flex items-center gap-2.5">
-            <img
-              src={institute?.logo || DEFAULT_INSTITUTE_LOGO}
-              alt={institute?.institute_name || "Institute logo"}
-              className="h-10 w-10 rounded-lg object-contain"
-            />
+            <div className="relative h-10 w-10 shrink-0">
+              <Image
+                src={logoSrc}
+                alt={institute?.institute_name || "Institute logo"}
+                fill
+                sizes="40px"
+                priority
+                unoptimized
+                className="rounded-lg object-contain"
+                onError={() => setLogoSrc(DEFAULT_INSTITUTE_LOGO)}
+              />
+            </div>
             <h2 className="text-2xl md:text-3xl font-extrabold tracking-tighter text-slate-900 cursor-pointer">
-              Language<span className="bg-gradient-to-r from-amber-600 to-orange-500 bg-clip-text text-transparent">Lab</span>
+              Uttirna<span className="bg-gradient-to-r from-amber-600 to-orange-500 bg-clip-text text-transparent">DigiLabs</span>
             </h2>
           </Link>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { studentApi } from "@/services/student/studentApi";
@@ -18,6 +19,7 @@ import {
   FaHome,
   FaBookOpen,
   FaSignOutAlt,
+  FaComments,
 } from "react-icons/fa";
 
 const menus = [
@@ -40,6 +42,22 @@ const menus = [
     text: "text-orange-700",
     dot: "bg-orange-500",
   },
+
+  {
+    name: "Conversation Lab",
+    href: "/dashboard/conversation-lab",
+    icon: FaComments,
+    color: "from-[#800020] to-[#500014]",
+    border: "border-[#800020]",
+    bg: "from-rose-50 via-pink-50 to-rose-100/40",
+    text: "text-[#800020]",
+    dot: "bg-[#800020]",
+  },
+
+  // Assessment is hidden until its page/service is pushed to this branch —
+  // the route exists locally but not yet on test-dev, so linking to it here
+  // would 404. Re-add once src/app/dashboard/assessment and
+  // src/services/assessment are pushed.
   {
     name: "Student Profile",
     href: "/dashboard/student-profile",
@@ -167,8 +185,8 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
       const firstCourse = availableCourses[0];
       router.push(
         `/dashboard/course/${firstCourse._id}?courseId=${firstCourse._id}&courseName=${encodeURIComponent(
-          firstCourse.course_name
-        )}`
+          firstCourse.course_name,
+        )}`,
       );
     } else {
       router.push("/dashboard/topics");
@@ -181,30 +199,25 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
       ${isOpen ? "w-72 p-6" : "w-24 p-3"}`}
     >
       {/* =====================================================
-          PREMIUM 3D ANIMATED BACKGROUND
+          STATIC SUBTLE BACKGROUND
       ===================================================== */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-white via-slate-50 to-white" />
-
-        <motion.div
-          animate={{ y: [0, -25, 0], x: [0, 15, 0], rotate: [0, 180, 360] }}
-          transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-          className="absolute -top-20 -right-16 h-56 w-56 rounded-full bg-gradient-to-br from-amber-300/20 to-orange-400/10 blur-3xl"
+        <div
+          className="absolute -top-20 -right-16 h-56 w-56 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(251, 191, 36, 0.14) 0%, rgba(251, 146, 60, 0.05) 55%, transparent 75%)",
+          }}
         />
-
-        <motion.div
-          animate={{ y: [0, 20, 0], x: [0, -20, 0], rotate: [360, 180, 0] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-0 -left-20 h-52 w-52 rounded-full bg-gradient-to-br from-emerald-300/20 to-teal-400/10 blur-3xl"
+        <div
+          className="absolute bottom-0 -left-20 h-52 w-52 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(110, 231, 183, 0.14) 0%, rgba(45, 212, 191, 0.05) 55%, transparent 75%)",
+          }}
         />
-
-        <motion.div
-          animate={{ rotate: [0, 360] }}
-          transition={{ duration: 35, repeat: Infinity, ease: "linear" }}
-          className="absolute top-40 -right-24 h-72 w-72 rounded-full border border-amber-200/30"
-        />
-
-        <div className="absolute top-0 left-0 h-full w-24 bg-gradient-to-r from-white/50 via-white/10 to-transparent blur-md" />
+        <div className="absolute top-40 -right-24 h-72 w-72 rounded-full border border-amber-200/30" />
         <div className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-amber-300/40 to-transparent" />
       </div>
 
@@ -213,15 +226,21 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
       ===================================================== */}
       <div className="relative z-10">
         {/* Brand Header */}
-        <div className={`flex items-center ${isOpen ? "gap-3 px-2" : "justify-center"} mb-10`}>
+        <div
+          className={`flex items-center ${isOpen ? "gap-3 px-2" : "justify-center"} mb-10`}
+        >
           <div className="bg-gradient-to-br from-amber-500 to-orange-500 p-2.5 rounded-xl text-white shadow-lg shadow-amber-500/20">
             <FaGraduationCap />
           </div>
 
           {isOpen && (
             <div>
-              <h2 className="text-xl font-black text-slate-800">Language Lab</h2>
-              <p className="text-xs uppercase font-bold text-slate-400">AI Learning Platform</p>
+              <h2 className="text-xl font-black text-slate-800">
+                Uttirna DigiLabs
+              </h2>
+              <p className="text-xs uppercase font-bold text-slate-400">
+                AI Learning Platform
+              </p>
             </div>
           )}
         </div>
@@ -231,7 +250,10 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
           {menus.map((item) => {
             const Icon = item.icon;
 
-            const active = item.name === "Dashboard" ? pathname === "/dashboard" : pathname === item.href;
+            const active =
+              item.name === "Dashboard"
+                ? pathname === "/dashboard"
+                : pathname === item.href;
 
             // Icon box: ALWAYS colored (gradient bg + white icon).
             // Active state just adds a ring + slightly stronger shadow for emphasis.
@@ -250,7 +272,11 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
             // =========================
             if (item.action === "logout") {
               return (
-                <motion.div key={item.name} whileHover={{ x: isOpen ? 4 : 0, scale: 1.02 }} transition={{ duration: 0.2 }}>
+                <motion.div
+                  key={item.name}
+                  whileHover={{ x: isOpen ? 4 : 0, scale: 1.02 }}
+                  transition={{ duration: 0.2 }}
+                >
                   <button
                     onClick={() => setShowLogoutModal(true)}
                     title={!isOpen ? "Logout" : undefined}
@@ -258,7 +284,11 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                     ${isOpen ? "px-3 py-3 gap-3" : "justify-center py-3"}`}
                   >
                     {iconBox}
-                    {isOpen && <span className="relative z-10 text-sm font-bold text-slate-700">Logout</span>}
+                    {isOpen && (
+                      <span className="relative z-10 text-sm font-bold text-slate-700">
+                        Logout
+                      </span>
+                    )}
                   </button>
                 </motion.div>
               );
@@ -292,7 +322,9 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                 <div
                   key={item.name}
                   className="relative"
-                  onMouseEnter={() => !isOpen && setHoveredMenu("Learning Journey")}
+                  onMouseEnter={() =>
+                    !isOpen && setHoveredMenu("Learning Journey")
+                  }
                   onMouseLeave={() => !isOpen && setHoveredMenu(null)}
                 >
                   <button
@@ -321,7 +353,9 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                         <span className="relative z-10 flex-1 text-left text-sm font-bold text-slate-700">
                           Learning Journey
                         </span>
-                        <span className="relative z-10 text-xs text-slate-400">{openLearning ? "▲" : "▼"}</span>
+                        <span className="relative z-10 text-xs text-slate-400">
+                          {openLearning ? "▲" : "▼"}
+                        </span>
                       </>
                     )}
                   </button>
@@ -336,9 +370,13 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                         className="ml-14 mt-2 space-y-1 overflow-hidden"
                       >
                         {loadingCourses ? (
-                          <p className="text-xs text-gray-500 px-3 py-2">Loading...</p>
+                          <p className="text-xs text-gray-500 px-3 py-2">
+                            Loading...
+                          </p>
                         ) : courses.length === 0 ? (
-                          <p className="text-xs text-gray-400 px-3 py-2">No courses yet</p>
+                          <p className="text-xs text-gray-400 px-3 py-2">
+                            No courses yet
+                          </p>
                         ) : (
                           courses.map((course) => (
                             <Link
@@ -373,7 +411,9 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                         </p>
                         <div className="mt-1 space-y-1 max-h-64 overflow-y-auto">
                           {loadingCourses ? (
-                            <p className="text-xs text-gray-500 px-2 py-2">Loading...</p>
+                            <p className="text-xs text-gray-500 px-2 py-2">
+                              Loading...
+                            </p>
                           ) : courses.length === 0 ? (
                             <Link
                               href="/dashboard/topics"
@@ -434,7 +474,9 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
                   {iconBox}
 
                   {isOpen && (
-                    <span className={`relative z-10 text-sm font-bold ${active ? item.text || "text-blue-700" : "text-slate-700"}`}>
+                    <span
+                      className={`relative z-10 text-sm font-bold ${active ? item.text || "text-blue-700" : "text-slate-700"}`}
+                    >
                       {item.name}
                     </span>
                   )}
@@ -471,11 +513,15 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
         <div className="relative">
           <div className="absolute inset-0 rounded-full bg-amber-400/20 blur-md" />
           {student?.profilePhoto ? (
-            <img
-              src={student.profilePhoto}
-              alt={studentName}
-              className="relative h-10 w-10 rounded-full object-cover border border-white shadow-sm"
-            />
+            <div className="relative h-10 w-10">
+              <Image
+                src={student.profilePhoto}
+                alt={studentName}
+                fill
+                sizes="40px"
+                className="rounded-full object-cover border border-white shadow-sm"
+              />
+            </div>
           ) : (
             <div className="relative h-10 w-10 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center border border-white shadow-sm">
               <FaUserCircle className="text-slate-500 text-lg" />
@@ -485,7 +531,9 @@ export default function DashboardSidebar({ isOpen, setShowLogoutModal }) {
 
         {isOpen && (
           <div className="min-w-0">
-            <p className="text-sm font-black text-slate-800 truncate">{studentName}</p>
+            <p className="text-sm font-black text-slate-800 truncate">
+              {studentName}
+            </p>
             <p className="text-xs text-amber-600 uppercase">Premium Member</p>
           </div>
         )}
