@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import DataTable from "@/components/organisms/DataTable";
-import TableActions from "@/components/molecules/TableActions";
+import ActionIconButton from "@/components/molecules/ActionIconButton";
 import { studentApi } from "@/services/student/studentApi";
 import StatusModal from "@/components/molecules/StatusModal";
 import ConfirmModal from "@/components/molecules/ConfirmModal";
@@ -390,7 +390,7 @@ function StudentsPageContent() {
       title: "Actions",
       key: "actions",
       render: (row) => (
-        <TableActions
+        <ActionIconButton
           onView={() => handleView(row)}
           onEdit={isFaculty ? null : () => handleEdit(row._id)}
           onDelete={isFaculty ? null : () => handleDelete(row._id)}
@@ -533,27 +533,6 @@ function StudentsPageContent() {
   };
   return (
     <div>
-      {isFaculty && (
-        <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50 to-orange-100/50 border border-orange-200/80 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white shadow-md shadow-orange-500/20">
-              <GraduationCap size={20} />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-800">
-                Faculty Student Roster
-              </h3>
-              <p className="text-xs text-slate-500">
-                Viewing students enrolled in your assigned classes and batches.
-              </p>
-            </div>
-          </div>
-          <span className="self-start sm:self-auto text-xs font-bold px-3 py-1 rounded-full bg-orange-100 text-orange-700 border border-orange-200">
-            Assigned Batches Only
-          </span>
-        </div>
-      )}
-
       <DataTable
         title={isFaculty ? "My Students" : "Students"}
         columns={columns}
@@ -593,14 +572,14 @@ function StudentsPageContent() {
             <h2 className="text-xl font-bold mb-4">
               Excel Preview ({previewData.length} Records)
             </h2>
-            <div className="flex-1 overflow-auto border rounded-xl">
+            <div className="institute-table-shell flex-1 overflow-auto">
               {" "}
-              <table className="w-full text-sm">
-                <thead className="bg-slate-100 sticky top-0">
+              <table className="institute-table">
+                <thead>
                   <tr>
                     {previewData.length > 0 &&
                       Object.keys(previewData[0]).map((key) => (
-                        <th key={key} className="p-3 text-left">
+                        <th key={key}>
                           {key}
                         </th>
                       ))}
@@ -609,9 +588,9 @@ function StudentsPageContent() {
 
                 <tbody>
                   {previewData.map((row, index) => (
-                    <tr key={index} className="border-t">
+                    <tr key={index}>
                       {Object.values(row).map((value, i) => (
-                        <td key={i} className="p-3">
+                        <td key={i}>
                           {value ? String(value) : "-"}
                         </td>
                       ))}

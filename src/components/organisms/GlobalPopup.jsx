@@ -14,9 +14,14 @@ export default function GlobalPopup() {
   const handleOk = () => {
     if (sessionExpired) {
       const role = Cookies.get("role");
+      const isInstituteOrFaculty =
+        role === "institute" ||
+        role === "faculty" ||
+        (typeof window !== "undefined" &&
+          window.location.pathname.startsWith("/institute-dashboard"));
       clearAuthData();
       hidePopup();
-      router.replace(role === "institute" ? "/login" : "/student-login");
+      router.replace(isInstituteOrFaculty ? "/login" : "/student-login");
       return;
     }
     hidePopup();

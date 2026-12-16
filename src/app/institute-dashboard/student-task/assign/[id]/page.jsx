@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Users,
   Loader2,
@@ -33,27 +33,63 @@ export default function AssignTaskPage() {
   const [loading, setLoading] = useState(true);
   const [assigning, setAssigning] = useState(false);
   const [error, setError] = useState("");
+  const hasInitializedRef = useRef(false);
 
   // =========================================================
-  // GET TASK
+  // GET TASK & DEPARTMENTS
   // =========================================================
 
   useEffect(() => {
-    if (!taskId) {
-      setError("Task ID is missing.");
-      setLoading(false);
-      return;
-    }
+    if (!taskId) return;
 
-    const fetchTask = async () => {
+    const fetchInitialData = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await taskApi.getTaskById(taskId);
-        const data = response?.data?.data || response?.data;
+        const [taskRes, deptRes] = await Promise.all([
+          taskApi.getTaskById(taskId),
+          taskApi.getDepartments(),
+        ]);
 
-        setTask(data);
+        const taskData = taskRes?.data?.data || taskRes?.data;
+        const deptRaw = deptRes?.data?.data || deptRes?.data;
+        const deptList = Array.isArray(deptRaw) ? deptRaw : [];
+
+        setTask(taskData);
+        setDepartments(deptList);
+
+        if (!hasInitializedRef.current && taskData && deptList.length > 0) {
+          hasInitializedRef.current = true;
+          const assignedList = Array.isArray(taskData.assigned_batches)
+            ? taskData.assigned_batches
+            : [];
+
+          if (assignedList.length > 0) {
+            const deptSet = new Set();
+            const batchKeys = new Set();
+
+            deptList.forEach((dept) => {
+              const deptName = dept?.name;
+              (dept?.batches || []).forEach((b) => {
+                const matched = assignedList.some(
+                  (ab) =>
+                    String(ab.segment).toLowerCase() === String(deptName).toLowerCase() &&
+                    Number(ab.year) === Number(b.year)
+                );
+                if (matched) {
+                  deptSet.add(deptName);
+                  batchKeys.add(`${deptName}___${b.year}`);
+                }
+              });
+            });
+
+            if (deptSet.size > 0) {
+              setSelectedDepartments(Array.from(deptSet));
+              setSelectedBatches(Array.from(batchKeys));
+            }
+          }
+        }
       } catch (err) {
         console.error("Task fetch error:", err);
 
@@ -68,30 +104,8 @@ export default function AssignTaskPage() {
       }
     };
 
-    fetchTask();
+    fetchInitialData();
   }, [taskId]);
-
-  // =========================================================
-  // DEPARTMENTS
-  // =========================================================
-
-  useEffect(() => {
-    const fetchDepartments = async () => {
-      try {
-        const response = await taskApi.getDepartments();
-        const data = response?.data?.data || response?.data;
-
-        // [{ name, batches: [{ year, studentCount }] }] — segment
-        // (department) + year (batch) pairs actually present among this
-        // institute's students.
-        setDepartments(Array.isArray(data) ? data : []);
-      } catch (err) {
-        console.error("Departments fetch error:", err);
-      }
-    };
-
-    fetchDepartments();
-  }, []);
 
   // =========================================================
   // ALREADY ASSIGNED BATCHES
@@ -196,11 +210,13 @@ export default function AssignTaskPage() {
     e.preventDefault();
     setError("");
 
-    if (selectedDepartments.length === 0) {
+    const hadPreviousAssignments = alreadyAssignedBatches.length > 0;
+
+    if (!hadPreviousAssignments && selectedDepartments.length === 0) {
       setError("Please select at least one department.");
       return;
     }
-    if (selectedBatches.length === 0) {
+    if (!hadPreviousAssignments && selectedBatches.length === 0) {
       setError("Please select at least one batch.");
       return;
     }
@@ -300,8 +316,8 @@ export default function AssignTaskPage() {
   // =========================================================
 
   return (
-    <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
-      <div className="max-w-2xl mx-auto space-y-6">
+    <div className="min-h-screen bg-slate-50/50 p-4 md:p-6">
+      <div className="w-full max-w-6xl mx-auto space-y-6">
         {/* ================= HEADER & BACK BUTTON ================= */}
         <div className="flex items-center justify-between">
           <button
@@ -335,50 +351,6 @@ export default function AssignTaskPage() {
 
           {/* ================= FORM ================= */}
           <form onSubmit={handleSubmit} className="p-8 space-y-6">
-            {/* Step 1: Task Information Card */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-100 text-orange-700 text-xs font-black">
-                  1
-                </span>
-                <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                  <FileText size={16} className="text-orange-600" />
-                  <span>Student Task</span>
-                </h3>
-              </div>
-
-              <div className="ml-8 mt-1">
-                <p className="text-base font-bold text-slate-900">
-                  {task?.title || "-"}
-                </p>
-
-                <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500 font-medium">
-                  <span>{task?.questions?.length || 0} Questions</span>
-                  {task?.due_date && (
-                    <>
-                      <span>•</span>
-                      <span>Due: {new Date(task.due_date).toLocaleDateString()}</span>
-                    </>
-                  )}
-                </div>
-
-                {alreadyAssignedBatches.length > 0 && (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="text-slate-500 font-medium">Currently assigned:</span>
-                    {alreadyAssignedBatches.map((b, idx) => (
-                      <span
-                        key={idx}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold"
-                      >
-                        <CheckCircle2 className="w-3 h-3" />
-                        {b.segment} - Batch {b.year}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
             {/* Error */}
             {error && (
               <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
@@ -387,16 +359,16 @@ export default function AssignTaskPage() {
               </div>
             )}
 
-            {/* ── STEP 2: SELECT DEPARTMENT(S) ───── */}
+            {/* ── STEP 1: SELECT DEPARTMENT(S) ───── */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-xs font-black">
-                    2
+                    1
                   </span>
                   <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
                     <Building2 size={16} className="text-indigo-600" />
-                    <span>Step 2: Select Department(s) *</span>
+                    <span>Step 1: Select Department(s) *</span>
                   </h3>
                 </div>
 
@@ -458,7 +430,7 @@ export default function AssignTaskPage() {
               )}
             </div>
 
-            {/* ── STEP 3: SELECT BATCH ───── */}
+            {/* ── STEP 2: SELECT BATCH ───── */}
             <div
               className={`space-y-3 transition-opacity duration-300 ${
                 isDeptSelected ? "opacity-100" : "opacity-40 pointer-events-none"
@@ -467,11 +439,11 @@ export default function AssignTaskPage() {
               <div className="flex items-center justify-between pt-3 border-t border-slate-100">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 text-xs font-black">
-                    3
+                    2
                   </span>
                   <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
                     <GraduationCap size={16} className="text-emerald-600" />
-                    <span>Step 3: Select Batch *</span>
+                    <span>Step 2: Select Batch *</span>
                   </h3>
                 </div>
 
@@ -504,7 +476,7 @@ export default function AssignTaskPage() {
 
               {!isDeptSelected ? (
                 <div className="p-3 bg-indigo-50/60 border border-indigo-200/60 rounded-xl text-xs text-indigo-800 font-medium flex items-center gap-2">
-                  <span>👈 Please select at least one department in Step 2 first.</span>
+                  <span>👈 Please select at least one department in Step 1 first.</span>
                 </div>
               ) : availableBatches.length === 0 ? (
                 <div className="p-4 bg-amber-50/80 border border-amber-200/80 rounded-2xl text-xs text-amber-800 font-semibold flex items-center gap-2.5">
@@ -512,7 +484,7 @@ export default function AssignTaskPage() {
                   <span>No batch available for the selected department(s).</span>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pt-1">
                   {availableBatches.map((item) => {
                     const isSelected = selectedBatches.includes(item.key);
 
@@ -569,6 +541,10 @@ export default function AssignTaskPage() {
                   <span>
                     Ready to assign <strong className="text-slate-800">{selectedBatches.length}</strong> batch{selectedBatches.length === 1 ? "" : "es"} across <strong className="text-slate-800">{selectedDepartments.length}</strong> department{selectedDepartments.length === 1 ? "" : "s"}.
                   </span>
+                ) : alreadyAssignedBatches.length > 0 ? (
+                  <span className="text-amber-600 font-semibold">
+                    All batches unselected — saving will unassign this task from all batches.
+                  </span>
                 ) : (
                   <span>Select at least one department and batch to proceed.</span>
                 )}
@@ -587,8 +563,8 @@ export default function AssignTaskPage() {
                 <button
                   type="submit"
                   disabled={
-                    selectedDepartments.length === 0 ||
-                    selectedBatches.length === 0 ||
+                    (alreadyAssignedBatches.length === 0 &&
+                      (selectedDepartments.length === 0 || selectedBatches.length === 0)) ||
                     assigning
                   }
                   className="px-8 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-sm shadow-lg shadow-orange-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
@@ -596,12 +572,16 @@ export default function AssignTaskPage() {
                   {assigning ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Assigning...
+                      Saving...
                     </>
                   ) : (
                     <>
                       <Users className="w-4 h-4" />
-                      Assign Task
+                      {alreadyAssignedBatches.length > 0
+                        ? selectedBatches.length === 0
+                          ? "Unassign All"
+                          : "Update Assignment"
+                        : "Assign Task"}
                     </>
                   )}
                 </button>

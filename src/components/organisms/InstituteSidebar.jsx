@@ -23,6 +23,7 @@ import {
   Activity,
   AlertTriangle,
   AudioWaveform,
+  Globe,
 } from "lucide-react";
 
 const menuItems = [
@@ -35,34 +36,7 @@ const menuItems = [
     bg: "from-blue-50 to-indigo-50",
     text: "text-blue-700",
   },
-  {
-    title: "Students",
-    href: "/institute-dashboard/students",
-    icon: GraduationCap,
-    color: "from-amber-400 to-orange-500",
-    border: "border-orange-500",
-    bg: "from-orange-50 via-amber-50 to-yellow-50",
-    text: "text-orange-700",
-  },
-  {
-    title: "Faculty",
-    href: "/institute-dashboard/teachers",
-    icon: Users,
-    color: "from-indigo-500 to-purple-600",
-    border: "border-indigo-500",
-    bg: "from-indigo-50 via-purple-50 to-violet-50",
-    text: "text-indigo-700",
-  },
 
-  {
-    title: "Student Learning Access",
-    href: "/institute-dashboard/student-learning-access/access-list",
-    icon: ClipboardList,
-    color: "from-teal-500 to-emerald-600",
-    border: "border-teal-500",
-    bg: "from-teal-50 to-emerald-50",
-    text: "text-teal-700",
-  },
   {
     title: "Practical Manual",
     href: "/institute-dashboard/practical-manual",
@@ -81,15 +55,15 @@ const menuItems = [
     bg: "from-cyan-50 to-blue-50",
     text: "text-cyan-700",
   },
-  // {
-  //   title: "Interactive Learning management",
-  //   href: "/institute-dashboard/interactive-learning",
-  //   icon: AudioWaveform,
-  //   color: "from-cyan-500 to-blue-600",
-  //   border: "border-cyan-500",
-  //   bg: "from-cyan-50 to-blue-50",
-  //   text: "text-cyan-700",
-  // },
+  {
+    title: "Interactive Learning management",
+    href: "/institute-dashboard/interactive-learning",
+    icon: AudioWaveform,
+    color: "from-cyan-500 to-blue-600",
+    border: "border-cyan-500",
+    bg: "from-cyan-50 to-blue-50",
+    text: "text-cyan-700",
+  },
   // Assessment Management and Subject Management are hidden from the
   // sidebar until their pages/services are pushed to this branch — the
   // routes exist locally but not yet on test-dev, so linking to them here
@@ -114,14 +88,24 @@ const menuItems = [
     text: "text-sky-700",
   },
   {
-    title: "License & Subscription",
-    href: "/institute-dashboard/license",
-    icon: BadgeCheck,
-    color: "from-emerald-400 to-green-600",
-    border: "border-emerald-500",
-    bg: "from-emerald-50 to-green-50",
-    text: "text-emerald-700",
+    title: "Students",
+    href: "/institute-dashboard/students",
+    icon: GraduationCap,
+    color: "from-amber-400 to-orange-500",
+    border: "border-orange-500",
+    bg: "from-orange-50 via-amber-50 to-yellow-50",
+    text: "text-orange-700",
   },
+  {
+    title: "Faculty",
+    href: "/institute-dashboard/teachers",
+    icon: Users,
+    color: "from-indigo-500 to-purple-600",
+    border: "border-indigo-500",
+    bg: "from-indigo-50 via-purple-50 to-violet-50",
+    text: "text-indigo-700",
+  },
+
   {
     title: "Profile",
     href: "/institute-dashboard/profile",
@@ -132,6 +116,25 @@ const menuItems = [
     text: "text-sky-700",
   },
   {
+    title: "Student Learning Access",
+    href: "/institute-dashboard/student-learning-access/access-list",
+    icon: ClipboardList,
+    color: "from-teal-500 to-emerald-600",
+    border: "border-teal-500",
+    bg: "from-teal-50 to-emerald-50",
+    text: "text-teal-700",
+  },
+
+  {
+    title: "Landing Page",
+    href: "/institute-dashboard/landing-page",
+    icon: Globe,
+    color: "from-amber-500 to-orange-600",
+    border: "border-amber-500",
+    bg: "from-amber-50 to-orange-50",
+    text: "text-amber-700",
+  },
+  {
     title: "Settings",
     href: "/institute-dashboard/settings",
     icon: Settings,
@@ -139,6 +142,15 @@ const menuItems = [
     border: "border-slate-500",
     bg: "from-slate-50 to-slate-100",
     text: "text-slate-700",
+  },
+  {
+    title: "License & Subscription",
+    href: "/institute-dashboard/license",
+    icon: BadgeCheck,
+    color: "from-emerald-400 to-green-600",
+    border: "border-emerald-500",
+    bg: "from-emerald-50 to-green-50",
+    text: "text-emerald-700",
   },
   {
     title: "Danger Zone",
@@ -182,7 +194,8 @@ export default function InstituteSidebar({
   const instituteName = isFaculty
     ? institute?.full_name || institute?.name || "Faculty"
     : institute?.institute_name || "Institute";
-  const { src: instituteLogo, onError: handleLogoError } = useInstituteLogoSrc(institute);
+  const { src: instituteLogo, onError: handleLogoError } =
+    useInstituteLogoSrc(institute);
 
   // Filter menu items based on role
   const filteredMenuItems = menuItems.filter((item) => {
@@ -192,6 +205,7 @@ export default function InstituteSidebar({
       "Faculty",
       "Student Learning Access",
       "License & Subscription",
+      "Landing Page",
       "Settings",
       "Danger Zone",
     ];
@@ -205,32 +219,21 @@ export default function InstituteSidebar({
     >
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-amber-100 via-orange-50 to-amber-200" />
-
-        <motion.div
-          animate={{ y: [0, -20, 0], x: [0, 20, 0], rotate: [0, 360] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          className="absolute -top-24 -right-20 h-64 w-64 rounded-full bg-gradient-to-br from-indigo-400/15 to-violet-500/10 blur-3xl"
-        />
-
-        <motion.div
-          animate={{ y: [0, 25, 0], x: [0, -15, 0], rotate: [360, 0] }}
-          transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-0 -left-20 h-56 w-56 rounded-full bg-gradient-to-br from-sky-400/15 to-blue-500/10 blur-3xl"
-        />
-
-        <div className="absolute left-0 top-0 h-full w-20 bg-gradient-to-r from-white/50 via-white/10 to-transparent blur-md" />
         <div className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-indigo-400/40 to-transparent" />
       </div>
 
       {/* Top Header Section */}
       <div className="relative z-10 shrink-0 pb-4">
-        <div className={`flex items-center ${isOpen ? "gap-3 px-2" : "justify-center"}`}>
+        <div
+          className={`flex items-center ${isOpen ? "gap-3 px-2" : "justify-center"}`}
+        >
           <div className="relative">
             <div className="absolute inset-0 bg-indigo-500/20 blur-xl rounded-2xl" />
 
             <div
-              className={`relative rounded-2xl border border-white shadow-lg bg-white transition-all ${isOpen ? "h-14 w-14" : "h-11 w-11"
-                }`}
+              className={`relative rounded-2xl border border-white shadow-lg bg-white transition-all ${
+                isOpen ? "h-14 w-14" : "h-11 w-11"
+              }`}
             >
               <Image
                 src={instituteLogo}
@@ -331,8 +334,9 @@ export default function InstituteSidebar({
 
                 {isOpen && (
                   <span
-                    className={`relative z-10 text-sm font-bold ${active ? item.text : "text-slate-700"
-                      }`}
+                    className={`relative z-10 text-sm font-bold ${
+                      active ? item.text : "text-slate-700"
+                    }`}
                   >
                     {item.title}
                   </span>
@@ -359,8 +363,9 @@ export default function InstituteSidebar({
 
       {/* Bottom Footer Section */}
       <div
-        className={`relative z-10 pt-4 shrink-0 border-t border-slate-100 ${isOpen ? "flex items-center gap-3 px-2" : "flex justify-center"
-          }`}
+        className={`relative z-10 pt-4 shrink-0 border-t border-slate-100 ${
+          isOpen ? "flex items-center gap-3 px-2" : "flex justify-center"
+        }`}
       >
         <div className="relative">
           <div className="absolute inset-0 rounded-full bg-indigo-400/20 blur-md" />

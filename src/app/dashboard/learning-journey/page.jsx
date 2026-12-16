@@ -79,8 +79,20 @@ export default function LearningJourneyPage() {
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-slate-50 via-orange-50/20 to-slate-50 overflow-hidden">
       {/* Decorative blobs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-orange-400/10 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-indigo-400/10 blur-[150px] pointer-events-none" />
+      <div
+        className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(251, 146, 60, 0.14) 0%, transparent 70%)",
+        }}
+      />
+      <div
+        className="absolute bottom-[10%] right-[-10%] w-[600px] h-[600px] rounded-full pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(129, 140, 248, 0.12) 0%, transparent 70%)",
+        }}
+      />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-10 space-y-10">
         {/* Header */}

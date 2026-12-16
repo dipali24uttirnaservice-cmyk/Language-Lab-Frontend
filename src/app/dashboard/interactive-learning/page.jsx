@@ -75,6 +75,20 @@ function InteractiveStudioContent() {
   const courseName = searchParams.get("courseName");
   const topicId = searchParams.get("topicId");
   const topicName = searchParams.get("topicName");
+  const taskId = searchParams.get("taskId");
+
+  const handleBackToTopicTasks = () => {
+    const params = new URLSearchParams();
+    if (courseId) params.set("courseId", courseId);
+    if (courseName) params.set("courseName", courseName);
+    params.set("type", "interactive_learning");
+    if (topicName) params.set("topicName", topicName);
+    if (topicId) {
+      router.push(`/dashboard/topics/${topicId}?${params.toString()}`);
+    } else {
+      router.push(`/dashboard/topics?${params.toString()}`);
+    }
+  };
 
   // =========================
   // TASK LIST & CURRENT INDEX
@@ -89,7 +103,7 @@ function InteractiveStudioContent() {
   // =========================
   // RECORDING & AUDIO STATE
   // =========================
-  const [recordingState, setRecordingState] = useState("idle"); // "idle" | "recording" | "analyzing" | "evaluated"
+  const [recordingState, setRecordingState] = useState("idle"); // "idle" | "recording" | "recorded" | "analyzing" | "evaluated"
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [audioBlob, setAudioBlob] = useState(null);
   const [localAudioUrl, setLocalAudioUrl] = useState(null);
@@ -150,10 +164,16 @@ function InteractiveStudioContent() {
         const list = res.data?.data?.tasks || [];
         setTasks(list);
 
+        let initialIndex = 0;
+        if (taskId) {
+          const foundIdx = list.findIndex((t) => String(t._id) === String(taskId));
+          if (foundIdx !== -1) initialIndex = foundIdx;
+        }
+        setCurrentIndex(initialIndex);
+
         if (list.length > 0) {
-          // If the task was previously attempted, initialize attempts
-          const first = list[0];
-          setAttemptsUsed(first.user_attempts ? first.user_attempts + 1 : 1);
+          const activeTask = list[initialIndex] || list[0];
+          setAttemptsUsed(activeTask.user_attempts ? activeTask.user_attempts + 1 : 1);
         }
       } catch (err) {
         console.error("[InteractiveStudio] Fetch error:", err);
@@ -360,7 +380,7 @@ function InteractiveStudioContent() {
     }
   };
 
-  const stopRecordingAndEvaluate = async () => {
+  const stopRecording = () => {
     if (teleprompterIntervalRef.current) {
       clearInterval(teleprompterIntervalRef.current);
       teleprompterIntervalRef.current = null;
@@ -377,7 +397,7 @@ function InteractiveStudioContent() {
     }
 
     if (audioContextRef.current) {
-      audioContextRef.current.close().catch(() => {});
+      audioContextRef.current.close().catch(() => { });
       audioContextRef.current = null;
     }
 
@@ -414,12 +434,17 @@ function InteractiveStudioContent() {
     const wavUrl = URL.createObjectURL(wavBlob);
     setAudioBlob(wavBlob);
     setLocalAudioUrl(wavUrl);
+    setRecordingState("recorded");
+  };
+
+  const analyzeRecording = async () => {
+    if (!audioBlob || !currentTask) return;
     setRecordingState("analyzing");
 
     // Send to Vosk Evaluation API
     try {
       const formData = new FormData();
-      formData.append("interactiveAudio", wavBlob, `attempt_${Date.now()}.wav`);
+      formData.append("interactiveAudio", audioBlob, `attempt_${Date.now()}.wav`);
 
       const res = await interactiveLearningApi.evaluateSpeech(
         currentTask._id,
@@ -431,16 +456,25 @@ function InteractiveStudioContent() {
       setRecordingState("evaluated");
     } catch (err) {
       console.error("[VoskEvaluationError]", err);
-      setRecordingState("idle");
+      setRecordingState("recorded");
       setStatusData({
         open: true,
         type: "error",
         title: "Evaluation Failed",
         message:
           err?.response?.data?.message ||
-          "Vosk speech analysis could not process the audio. Please try speaking again.",
+          "speech analysis could not process the audio. Please try speaking again.",
       });
     }
+  };
+
+  const handleRetryBeforeAnalyze = () => {
+    stopPacer();
+    setAudioBlob(null);
+    if (localAudioUrl) URL.revokeObjectURL(localAudioUrl);
+    setLocalAudioUrl(null);
+    setRecordingState("idle");
+    setRecordingDuration(0);
   };
 
   const stopRecordingImmediate = () => {
@@ -460,7 +494,7 @@ function InteractiveStudioContent() {
       scriptProcessorRef.current = null;
     }
     if (audioContextRef.current) {
-      audioContextRef.current.close().catch(() => {});
+      audioContextRef.current.close().catch(() => { });
       audioContextRef.current = null;
     }
     if (mediaStreamRef.current) {
@@ -588,7 +622,7 @@ function InteractiveStudioContent() {
           </p>
         </div>
         <button
-          onClick={() => router.back()}
+          onClick={handleBackToTopicTasks}
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition-all cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" /> Go Back
@@ -615,10 +649,10 @@ function InteractiveStudioContent() {
           </p>
         </div>
         <button
-          onClick={() => router.push(`/dashboard/topics?courseId=${courseId}&courseName=${courseName || ""}`)}
+          onClick={handleBackToTopicTasks}
           className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-black text-sm shadow-lg shadow-orange-500/25 transition-all cursor-pointer"
         >
-          Return to Learning Journey <ChevronRight className="w-4 h-4" />
+          Return to Topic Tasks <ChevronRight className="w-4 h-4" />
         </button>
       </div>
     );
@@ -633,10 +667,10 @@ function InteractiveStudioContent() {
       {/* ================= NAVIGATION BREADCRUMB ================= */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <button
-          onClick={() => router.back()}
+          onClick={handleBackToTopicTasks}
           className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-orange-600 transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Topics
+          <ArrowLeft className="w-4 h-4" /> Back to Topic Tasks
         </button>
 
         {/* Task Counter Badge */}
@@ -646,13 +680,12 @@ function InteractiveStudioContent() {
             {tasks.map((_, i) => (
               <span
                 key={i}
-                className={`w-2 h-2 rounded-full transition-all ${
-                  i === currentIndex
-                    ? "bg-orange-500 w-4"
-                    : i < currentIndex
+                className={`w-2 h-2 rounded-full transition-all ${i === currentIndex
+                  ? "bg-orange-500 w-4"
+                  : i < currentIndex
                     ? "bg-emerald-500"
                     : "bg-slate-200"
-                }`}
+                  }`}
               />
             ))}
           </div>
@@ -715,11 +748,10 @@ function InteractiveStudioContent() {
                 }
               }}
               disabled={recordingState === "recording"}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                isPacerPracticing
-                  ? "bg-amber-600 text-white border-amber-700 shadow-md animate-pulse"
-                  : "bg-white text-slate-700 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 border-slate-200"
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${isPacerPracticing
+                ? "bg-amber-600 text-white border-amber-700 shadow-md animate-pulse"
+                : "bg-white text-slate-700 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 border-slate-200"
+                }`}
             >
               {isPacerPracticing ? (
                 <>
@@ -736,11 +768,10 @@ function InteractiveStudioContent() {
             <button
               type="button"
               onClick={handleToggleTTS}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                isSpeakingTTS
-                  ? "bg-orange-600 text-white border-orange-700 shadow-md animate-pulse"
-                  : "bg-orange-50 text-orange-700 hover:bg-orange-100 border-orange-200"
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${isSpeakingTTS
+                ? "bg-orange-600 text-white border-orange-700 shadow-md animate-pulse"
+                : "bg-orange-50 text-orange-700 hover:bg-orange-100 border-orange-200"
+                }`}
             >
               {isSpeakingTTS ? (
                 <>
@@ -802,13 +833,12 @@ function InteractiveStudioContent() {
                 return (
                   <span
                     key={idx}
-                    className={`inline-block mx-1 px-1.5 py-0.5 rounded-lg transition-all duration-150 select-none ${
-                      isActive
-                        ? "bg-orange-500 text-white font-extrabold scale-110 shadow-lg shadow-orange-500/30 ring-2 ring-orange-300 z-10"
-                        : isPacerPast
+                    className={`inline-block mx-1 px-1.5 py-0.5 rounded-lg transition-all duration-150 select-none ${isActive
+                      ? "bg-orange-500 text-white font-extrabold scale-110 shadow-lg shadow-orange-500/30 ring-2 ring-orange-300 z-10"
+                      : isPacerPast
                         ? "bg-orange-100/70 text-slate-900 font-medium"
                         : "text-slate-800 hover:bg-orange-50 hover:text-orange-700"
-                    }`}
+                      }`}
                   >
                     {item.word}
                   </span>
@@ -826,8 +856,8 @@ function InteractiveStudioContent() {
               {isSpeakingTTS
                 ? "Reference Audio Playing"
                 : isPacerPracticing
-                ? `Practicing Pace (${currentTask?.target_wpm || 120} WPM)`
-                : `Teleprompter Active (${currentTask?.target_wpm || 120} WPM)`}
+                  ? `Practicing Pace (${currentTask?.target_wpm || 120} WPM)`
+                  : `Teleprompter Active (${currentTask?.target_wpm || 120} WPM)`}
             </span>
             <div className="flex-1 bg-slate-200/80 rounded-full h-2 overflow-hidden">
               <div
@@ -838,7 +868,7 @@ function InteractiveStudioContent() {
                     Math.round(
                       (((isSpeakingTTS ? activeTTSWordIndex : teleprompterIndex) + 1) /
                         Math.max(1, paragraphWords.length)) *
-                        100
+                      100
                     )
                   )}%`,
                 }}
@@ -877,20 +907,18 @@ function InteractiveStudioContent() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className={`p-6 rounded-2xl border flex flex-col md:flex-row items-center justify-between gap-6 ${
-              isPassed
-                ? "bg-emerald-50/60 border-emerald-200"
-                : "bg-amber-50/60 border-amber-200"
-            }`}
+            className={`p-6 rounded-2xl border flex flex-col md:flex-row items-center justify-between gap-6 ${isPassed
+              ? "bg-emerald-50/60 border-emerald-200"
+              : "bg-amber-50/60 border-amber-200"
+              }`}
           >
             {/* Accuracy Speedo / Circular Gauge */}
             <div className="flex items-center gap-4">
               <div
-                className={`w-20 h-20 rounded-2xl flex flex-col items-center justify-center font-black text-white shadow-lg ${
-                  isPassed
-                    ? "bg-gradient-to-br from-emerald-500 to-green-600 shadow-emerald-500/20"
-                    : "bg-gradient-to-br from-amber-500 to-orange-600 shadow-amber-500/20"
-                }`}
+                className={`w-20 h-20 rounded-2xl flex flex-col items-center justify-center font-black text-white shadow-lg ${isPassed
+                  ? "bg-gradient-to-br from-emerald-500 to-green-600 shadow-emerald-500/20"
+                  : "bg-gradient-to-br from-amber-500 to-orange-600 shadow-amber-500/20"
+                  }`}
               >
                 <span className="text-2xl leading-none">{evaluation.accuracy_score}%</span>
                 <span className="text-[10px] uppercase font-bold tracking-wider mt-1">Accuracy</span>
@@ -976,11 +1004,37 @@ function InteractiveStudioContent() {
               <motion.button
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={stopRecordingAndEvaluate}
+                onClick={stopRecording}
                 className="bg-red-600 hover:bg-red-700 text-white px-8 py-3.5 rounded-2xl font-black text-base shadow-lg shadow-red-500/25 flex items-center gap-3 cursor-pointer transition-all"
               >
                 <Square className="w-5 h-5 fill-white" />
-                Stop & Analyze Voice
+                Stop
+              </motion.button>
+            </div>
+          )}
+
+          {recordingState === "recorded" && (
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                type="button"
+                onClick={handleRetryBeforeAnalyze}
+                className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-7 py-3.5 rounded-2xl font-bold text-base shadow-sm flex items-center gap-2.5 cursor-pointer transition-all"
+              >
+                <RotateCcw className="w-5 h-5" />
+                Retry
+              </motion.button>
+
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                type="button"
+                onClick={analyzeRecording}
+                className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white px-8 py-3.5 rounded-2xl font-black text-base shadow-xl shadow-orange-500/25 border-b-4 border-orange-700 flex items-center gap-2.5 cursor-pointer transition-all"
+              >
+                <Sparkles className="w-5 h-5" />
+                Analyze
               </motion.button>
             </div>
           )}
@@ -989,7 +1043,7 @@ function InteractiveStudioContent() {
             <div className="flex flex-col items-center space-y-3 py-6">
               <Loader2 className="w-10 h-10 animate-spin text-orange-500" />
               <p className="text-sm font-black text-slate-800">
-                Vosk AI is analyzing your speech pronunciation...
+                Uttirna digilab AI is analyzing your speech pronunciation...
               </p>
               <p className="text-xs text-slate-400">
                 Matching Indian English acoustic patterns and computing fluency...
@@ -1007,11 +1061,10 @@ function InteractiveStudioContent() {
                 type="button"
                 onClick={handleRetry}
                 disabled={attemptsUsed >= maxRetries}
-                className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all border ${
-                  attemptsUsed >= maxRetries
-                    ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
-                    : "bg-white text-slate-700 hover:bg-slate-50 border-slate-200 shadow-sm cursor-pointer"
-                }`}
+                className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all border ${attemptsUsed >= maxRetries
+                  ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+                  : "bg-white text-slate-700 hover:bg-slate-50 border-slate-200 shadow-sm cursor-pointer"
+                  }`}
               >
                 <RotateCcw className="w-4 h-4" />
                 {attemptsUsed >= maxRetries
