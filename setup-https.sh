@@ -7,7 +7,14 @@ set -euo pipefail
 #   SERVER_IP=192.168.250.251 FRONTEND_PORT=5002 BACKEND_PORT=5000 bash setup-https.sh
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKEND_DIR="${BACKEND_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)/Language-Lab-Bakend-Project}"
+PARENT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+if [ -z "${BACKEND_DIR:-}" ]; then
+  if [ -d "$PARENT_DIR/backend" ]; then
+    BACKEND_DIR="$PARENT_DIR/backend"
+  else
+    BACKEND_DIR="$PARENT_DIR/Language-Lab-Bakend-Project"
+  fi
+fi
 
 SERVER_IP="${SERVER_IP:-192.168.250.251}"
 FRONTEND_PORT="${FRONTEND_PORT:-5002}"
