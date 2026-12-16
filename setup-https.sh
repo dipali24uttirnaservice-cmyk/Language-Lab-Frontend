@@ -4,7 +4,7 @@ set -euo pipefail
 # Automatic local-network HTTPS setup using mkcert (no Nginx required).
 # Usage:
 #   bash setup-https.sh
-#   SERVER_IP=192.168.250.251 FRONTEND_PORT=5002 BACKEND_PORT=5000 bash setup-https.sh
+#   SERVER_IP=192.168.215.251 FRONTEND_PORT=5002 BACKEND_PORT=5000 bash setup-https.sh
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PARENT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -16,7 +16,7 @@ if [ -z "${BACKEND_DIR:-}" ]; then
   fi
 fi
 
-SERVER_IP="${SERVER_IP:-192.168.250.251}"
+SERVER_IP="${SERVER_IP:-192.168.215.251}"
 FRONTEND_PORT="${FRONTEND_PORT:-5002}"
 if [ -z "${BACKEND_PORT:-}" ] && [ -f "$BACKEND_DIR/.env" ] && grep -qE "^PORT=" "$BACKEND_DIR/.env"; then
   BACKEND_PORT="$(grep -E "^PORT=" "$BACKEND_DIR/.env" | head -n1 | cut -d'=' -f2- | tr -d '\r"'\'' ')"
