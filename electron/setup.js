@@ -1,24 +1,70 @@
 "use strict";
 
-const address = document.getElementById("address");
-const button = document.getElementById("save");
-const message = document.getElementById("message");
+const RETRY_EVERY_MS = 5000;
 
-window.setup.getAddress().then((current) => {
-  if (current) address.value = current;
-});
+const byId = (id) => document.getElementById(id);
+const offline = byId("offline");
+const form = byId("form");
+const address = byId("address");
+const save = byId("save");
+const message = byId("message");
+const status = byId("status");
 
-document.getElementById("form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  button.disabled = true;
-  button.textContent = "Connecting…";
+let retryTimer = null;
+
+// On success the main process opens the app and closes this window.
+async function retry() {
+  clearTimeout(retryTimer);
+  byId("retry").disabled = true;
+  status.textContent = "Trying to connect again…";
+  const ok = await window.setup.retry();
+  if (ok || offline.hidden) return;
+
+  byId("retry").disabled = false;
+  status.textContent = "Still not reachable. The app keeps trying by itself.";
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(retry, RETRY_EVERY_MS);
+}
+
+async function show() {
+  const state = await window.setup.getState();
+  const isOffline = location.hash === "#offline";
+
+  clearTimeout(retryTimer);
+  offline.hidden = !isOffline;
+  form.hidden = isOffline;
+  byId("cancel").hidden = !state.canCancel;
   message.textContent = "";
 
-  // On success the main process opens the app and closes this window.
+  if (isOffline) {
+    byId("current").textContent = new URL(state.address).host;
+    retry();
+  } else {
+    address.value = state.address || "";
+    address.focus();
+    address.select();
+  }
+}
+
+byId("retry").addEventListener("click", retry);
+byId("change").addEventListener("click", () => {
+  location.hash = "change";
+});
+byId("cancel").addEventListener("click", () => window.close());
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  save.disabled = true;
+  save.textContent = "Connecting…";
+  message.textContent = "";
+
   const result = await window.setup.saveAddress(address.value);
   if (!result.ok) {
     message.textContent = result.message;
-    button.disabled = false;
-    button.textContent = "Connect";
+    save.disabled = false;
+    save.textContent = "Connect";
   }
 });
+
+window.addEventListener("hashchange", show);
+show();

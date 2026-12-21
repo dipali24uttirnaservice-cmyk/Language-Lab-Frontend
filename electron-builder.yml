@@ -17,7 +17,7 @@ extraResources:
     filter: ["**/*"]
 npmRebuild: false
 win:
-  icon: public/collage-logo.png
+  icon: electron/icon.png
   target:
     - target: nsis
       arch: [x64]

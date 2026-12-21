@@ -2,6 +2,10 @@ import axios from "axios";
 import Cookies from "js-cookie";
 import { usePopupStore } from "@/store/usePopupStore";
 
+// Set only by scripts/build-desktop.mjs. The desktop app talks to the college's
+// own server, so a failed request isn't an internet problem.
+const isDesktopApp = process.env.NEXT_PUBLIC_DESKTOP_APP === "true";
+
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   headers: {
@@ -79,8 +83,10 @@ api.interceptors.response.use(
       usePopupStore
         .getState()
         .showPopup(
-          "Connection Error",
-          "Network error. Please check your internet connection.",
+          isDesktopApp ? "Main server is not reachable" : "Connection Error",
+          isDesktopApp
+            ? "Your work is still on this screen. Please wait and try again, or tell your lab administrator."
+            : "Network error. Please check your internet connection.",
           {
             onConfirm: () => {
               // Check if navigator is explicitly offline, or try reloading.

@@ -4,6 +4,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("setup", {
-  getAddress: () => ipcRenderer.invoke("setup:get-address"),
+  getState: () => ipcRenderer.invoke("setup:get-state"),
+  retry: () => ipcRenderer.invoke("setup:retry"),
   saveAddress: (address) => ipcRenderer.invoke("setup:save-address", address),
 });

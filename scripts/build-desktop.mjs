@@ -19,6 +19,7 @@ const build = spawnSync(process.execPath, [nextCli, "build"], {
     ...process.env,
     NODE_ENV: "production",
     DESKTOP_BUILD: "true",
+    NEXT_PUBLIC_DESKTOP_APP: "true",
     // electron/gateway.cjs forwards /api to the college server chosen on each PC.
     NEXT_PUBLIC_API_URL: "/api",
     // Master is only used by institute setup, which the student app doesn't have.

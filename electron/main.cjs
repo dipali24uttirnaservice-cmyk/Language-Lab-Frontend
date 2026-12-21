@@ -111,18 +111,23 @@ function createMainWindow() {
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
+  mainWindow.webContents.on("did-navigate", checkServerOnLoginPage);
+  mainWindow.webContents.on("did-navigate-in-page", checkServerOnLoginPage);
   mainWindow.loadURL(`${gateway.origin}/student-login`);
 }
 
-function openSetup() {
+// view: "change" asks for an address; "offline" says the saved server is not
+// reachable and keeps retrying until it is.
+function openSetup(view) {
   if (setupWindow) {
+    setupWindow.loadFile(SETUP_PAGE, { hash: view });
     setupWindow.focus();
     return;
   }
   setupWindow = new BrowserWindow({
     title: APP_TITLE,
     width: 520,
-    height: 520,
+    height: 640,
     resizable: false,
     maximizable: false,
     fullscreenable: false,
@@ -139,29 +144,55 @@ function openSetup() {
   setupWindow.on("closed", () => {
     setupWindow = null;
   });
-  setupWindow.loadFile(SETUP_PAGE);
+  setupWindow.loadFile(SETUP_PAGE, { hash: view });
+}
+
+const isOnLoginPage = () =>
+  Boolean(mainWindow) && new URL(mainWindow.webContents.getURL()).pathname === "/student-login";
+
+function connected() {
+  if (!mainWindow) createMainWindow();
+  // The login page loads its licence list once, so it needs a fresh start. Any
+  // other page is left alone: the student may have unsaved answers on it.
+  else if (isOnLoginPage()) mainWindow.webContents.reload();
+  setImmediate(() => setupWindow?.close());
+}
+
+async function checkServerOnLoginPage() {
+  if (!isOnLoginPage() || setupWindow) return;
+  try {
+    await serverAddress.test(apiUrl);
+  } catch {
+    if (isOnLoginPage() && !setupWindow) openSetup("offline");
+  }
 }
 
 function registerSetupHandlers() {
   const fromSetup = (event) => setupWindow && event.sender === setupWindow.webContents;
 
-  ipcMain.handle("setup:get-address", (event) => (fromSetup(event) ? apiUrl : null));
+  ipcMain.handle("setup:get-state", (event) =>
+    fromSetup(event) ? { address: apiUrl, canCancel: Boolean(mainWindow) } : null,
+  );
+  ipcMain.handle("setup:retry", async (event) => {
+    if (!fromSetup(event) || !apiUrl) return false;
+    try {
+      await serverAddress.test(apiUrl);
+    } catch {
+      return false;
+    }
+    if (setupWindow) connected();
+    return true;
+  });
   ipcMain.handle("setup:save-address", async (event, input) => {
     if (!fromSetup(event)) return { ok: false, message: "Not allowed." };
     try {
       const nextUrl = serverAddress.normalizeAddress(input);
       await serverAddress.test(nextUrl);
       serverAddress.save(nextUrl);
-
-      const changed = nextUrl !== apiUrl;
+      // The login is kept, so a student can carry on when the same server only
+      // got a new IP. A different server rejects it and asks to log in again.
       apiUrl = nextUrl;
-
-      // A login from one college server means nothing to another.
-      if (changed) await session.defaultSession.clearStorageData();
-      if (!mainWindow) createMainWindow();
-      else if (changed) mainWindow.loadURL(`${gateway.origin}/student-login`);
-
-      setImmediate(() => setupWindow?.close());
+      connected();
       return { ok: true };
     } catch (error) {
       return { ok: false, message: error.message };
@@ -175,7 +206,11 @@ function createMenu() {
       {
         label: "App",
         submenu: [
-          { label: "College Server Address…", click: openSetup },
+          {
+            label: "Change Server Address…",
+            accelerator: "CommandOrControl+Shift+S",
+            click: () => gateway && openSetup("change"),
+          },
           { type: "separator" },
           { role: "quit" },
         ],
@@ -205,11 +240,22 @@ async function start() {
   configureDownloads();
   createMenu();
 
+  // Checked while the UI starts. A server that is slow to answer shows the
+  // offline screen, which connects by itself, rather than no window at all.
+  const reachable = apiUrl
+    ? serverAddress.test(apiUrl).then(() => true, () => false)
+    : Promise.resolve(false);
+
   nextServer = await startNextServer(NEXT_DIR, () => fatal("The app stopped unexpectedly."));
   gateway = await startGateway({ nextPort: nextServer.port, getApiUrl: () => apiUrl });
 
-  if (apiUrl) createMainWindow();
-  else openSetup();
+  if (!apiUrl) {
+    openSetup("change");
+    return;
+  }
+  const slow = new Promise((resolve) => setTimeout(() => resolve(false), 1000));
+  if (await Promise.race([reachable, slow])) createMainWindow();
+  else openSetup("offline");
 }
 
 if (!app.requestSingleInstanceLock()) {
