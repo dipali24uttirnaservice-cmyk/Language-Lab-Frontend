@@ -62,3 +62,5 @@ tests/helpers/auth.js
 tests/student-e2e-journey.spec.js
 tests/student-login.spec.js
 ecosystem.config.*
+/promo-video
+certs/

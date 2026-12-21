@@ -255,7 +255,7 @@ export default function CreateInteractiveTaskPage() {
 
         <span className="text-xs font-bold text-orange-600 bg-orange-100 px-3 py-1 rounded-full uppercase inline-flex items-center gap-1.5">
           <Mic className="w-3.5 h-3.5 text-orange-600" />
-          Vosk Speech Studio
+          Uttirna Digilab
         </span>
       </div>
 
@@ -345,8 +345,8 @@ export default function CreateInteractiveTaskPage() {
                     {topicsLoading
                       ? "Loading topics..."
                       : !formData.course_id
-                      ? "Choose Course First"
-                      : "Select Topic"}
+                        ? "Choose Course First"
+                        : "Select Topic"}
                   </option>
                   {topics.map((t) => (
                     <option key={t._id} value={t._id}>
@@ -394,16 +394,15 @@ export default function CreateInteractiveTaskPage() {
               <textarea
                 required
                 rows={6}
-                placeholder="Enter or paste the paragraph text that the student will read aloud into their microphone (maximum 100 words). The Vosk Speech-to-Text model will analyze student voice accuracy word-by-word against this text..."
+                placeholder="Enter or paste the paragraph text that the student will read aloud into their microphone (maximum 100 words). The Uttirna Digilab Speech-to-Text model will analyze student voice accuracy word-by-word against this text..."
                 value={formData.paragraph}
                 onChange={(e) =>
                   setFormData({ ...formData, paragraph: e.target.value })
                 }
-                className={`w-full px-4 py-3 bg-slate-50 border rounded-2xl text-sm font-medium text-slate-800 focus:outline-none transition-all leading-relaxed resize-none font-serif ${
-                  wordCount > 100
+                className={`w-full px-4 py-3 bg-slate-50 border rounded-2xl text-sm font-medium text-slate-800 focus:outline-none transition-all leading-relaxed resize-none font-serif ${wordCount > 100
                     ? "border-rose-400 focus:ring-2 focus:ring-rose-400/20 focus:border-rose-500 bg-rose-50/20"
                     : "border-slate-200 focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
-                }`}
+                  }`}
               />
 
               {/* Metrics Bar below text area */}
@@ -412,13 +411,12 @@ export default function CreateInteractiveTaskPage() {
                   <span className="inline-flex items-center gap-1 text-slate-500">
                     Word Count:{" "}
                     <strong
-                      className={`font-black ${
-                        wordCount > 100
+                      className={`font-black ${wordCount > 100
                           ? "text-rose-600"
                           : wordCount > 85
-                          ? "text-amber-600"
-                          : "text-slate-800"
-                      }`}
+                            ? "text-amber-600"
+                            : "text-slate-800"
+                        }`}
                     >
                       {wordCount} / 100 words
                     </strong>
@@ -546,8 +544,8 @@ export default function CreateInteractiveTaskPage() {
               {submitting
                 ? "Saving Reading Task..."
                 : wordCount > 100
-                ? "Word Limit Exceeded (Max 100)"
-                : "Save Reading Task"}
+                  ? "Word Limit Exceeded (Max 100)"
+                  : "Save Reading Task"}
             </motion.button>
           </div>
         </form>

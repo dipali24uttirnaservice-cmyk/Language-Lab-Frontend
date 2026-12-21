@@ -10,6 +10,7 @@ import {
   Building2,
 } from "lucide-react";
 import { useFeaturedInstitute } from "@/hooks/useFeaturedInstitute";
+import { resolveMediaUrl } from "@/utils/media";
 
 const DEFAULT_INSTITUTE_LOGO = "/collage-logo.png";
 
@@ -19,14 +20,18 @@ export default function Navbar() {
   const [currentLang, setCurrentLang] = useState({ code: "EN", flag: "🇺🇸" });
   const institute = useFeaturedInstitute();
 
-  // The institute's logo is AWS/CDN-hosted, a host next/image's optimizer
-  // doesn't allow-list in production (see next.config.mjs) — without a
-  // fallback that 400s into a broken-image icon instead of the placeholder.
-  const [logoSrc, setLogoSrc] = useState(institute?.logo || DEFAULT_INSTITUTE_LOGO);
+  const preferredLogo =
+    (institute?.landing_page?.logo_url
+      ? resolveMediaUrl(institute.landing_page.logo_url)
+      : "") ||
+    institute?.logo ||
+    DEFAULT_INSTITUTE_LOGO;
+
+  const [logoSrc, setLogoSrc] = useState(preferredLogo);
 
   useEffect(() => {
-    setLogoSrc(institute?.logo || DEFAULT_INSTITUTE_LOGO);
-  }, [institute?.logo]);
+    setLogoSrc(preferredLogo);
+  }, [preferredLogo]);
 
   const languages = [
     { name: "English", code: "EN", flag: "🇺🇸" },

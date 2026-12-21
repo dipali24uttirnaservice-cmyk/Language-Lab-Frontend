@@ -501,7 +501,7 @@ export default function InteractiveLearningPage() {
             <span className="text-orange-600">Management</span>
           </h1>
           <p className="text-slate-500 text-sm mt-1">
-            Create, assign, and track speech-to-text reading paragraph tasks powered by Vosk.
+            Create, assign, and track speech-to-text reading paragraph tasks powered by Uttirna Digilabs.
           </p>
         </div>
 
@@ -795,7 +795,7 @@ export default function InteractiveLearningPage() {
                       {editingTask ? "Edit Reading Task" : "Add New Reading Task"}
                     </h2>
                     <p className="text-xs text-slate-400 font-medium">
-                      Configure target paragraph, Vosk speech model, and retry rules.
+                      Configure target paragraph, Uttirna Digilabs speech model, and retry rules.
                     </p>
                   </div>
                 </div>

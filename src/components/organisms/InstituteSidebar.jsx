@@ -23,6 +23,7 @@ import {
   Activity,
   AlertTriangle,
   AudioWaveform,
+  Globe,
 } from "lucide-react";
 
 const menuItems = [
@@ -125,6 +126,15 @@ const menuItems = [
   },
 
   {
+    title: "Landing Page",
+    href: "/institute-dashboard/landing-page",
+    icon: Globe,
+    color: "from-amber-500 to-orange-600",
+    border: "border-amber-500",
+    bg: "from-amber-50 to-orange-50",
+    text: "text-amber-700",
+  },
+  {
     title: "Settings",
     href: "/institute-dashboard/settings",
     icon: Settings,
@@ -195,6 +205,7 @@ export default function InstituteSidebar({
       "Faculty",
       "Student Learning Access",
       "License & Subscription",
+      "Landing Page",
       "Settings",
       "Danger Zone",
     ];
