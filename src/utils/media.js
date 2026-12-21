@@ -25,6 +25,14 @@ export const resolveMediaUrl = (path) => {
   return `${getMediaBaseUrl()}${path}`;
 };
 
+// Undoes resolveMediaUrl for a file URL that is sent back to the backend. Only
+// matters in the desktop app, where the API base is the app-internal "/api"
+// path and must not be stored. On the web the URL is returned unchanged.
+export const toBackendMediaUrl = (url) => {
+  const base = getMediaBaseUrl();
+  return base.startsWith("/") && url?.startsWith(`${base}/`) ? url.slice(base.length) : url;
+};
+
 // Prefer the video already downloaded to this institute's local server —
 // falls back to the AWS-hosted URL when the local copy isn't ready yet
 // (still "pending"/"downloading", or the course was never downloaded).

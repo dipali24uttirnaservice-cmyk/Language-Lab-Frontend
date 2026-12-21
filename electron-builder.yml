@@ -1,0 +1,27 @@
+appId: in.uttirna.digilabs.student
+productName: Uttirna DigiLabs Student
+directories:
+  output: dist-desktop
+# Only the Electron files go in the app; the UI ships ready-built below.
+files:
+  - electron/**/*
+  - package.json
+  - "!node_modules/**/*"
+extraResources:
+  - from: .next-desktop/standalone
+    to: student-ui
+    filter: ["**/*"]
+  # electron-builder skips a top-level node_modules unless it is listed itself.
+  - from: .next-desktop/standalone/node_modules
+    to: student-ui/node_modules
+    filter: ["**/*"]
+npmRebuild: false
+win:
+  icon: public/collage-logo.png
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Uttirna-DigiLabs-Student-Setup-${version}.${ext}

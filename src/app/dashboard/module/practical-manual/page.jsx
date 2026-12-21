@@ -27,7 +27,7 @@ import {
 import { studentPracticalApi } from "@/services/practical-Manual/studentPracticalApi";
 import RichTextEditor from "@/app/components/molecules/RichTextEditor";
 import { sanitizeHtml } from "@/utils/sanitizeHtml";
-import { resolveMediaUrl } from "@/utils/media";
+import { resolveMediaUrl, toBackendMediaUrl } from "@/utils/media";
 
 /* ==========================================================
    WIDE ROW — same list-item language as the Exercise/Text/Audio
@@ -505,7 +505,7 @@ function StudentPracticalManualPageContent() {
           return {
             question_id: q._id,
             ...(existingFileUrls[idx] && !questionFiles[idx]
-              ? { answer_file_url: existingFileUrls[idx] }
+              ? { answer_file_url: toBackendMediaUrl(existingFileUrls[idx]) }
               : {}),
           };
         }

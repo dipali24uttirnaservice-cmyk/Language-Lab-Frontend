@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'"
+    />
+    <title>Uttirna DigiLabs Student</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; padding: 40px;
+        display: flex; flex-direction: column; justify-content: center;
+        font-family: "Segoe UI", system-ui, sans-serif; color: #0f172a; background: #fff7ed;
+      }
+      h1 { margin: 0 0 8px; font-size: 26px; }
+      p { margin: 0 0 24px; color: #475569; line-height: 1.5; }
+      label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+      input {
+        width: 100%; padding: 14px 16px; font: inherit; font-size: 16px;
+        border: 1px solid #cbd5e1; border-radius: 12px; background: #fff;
+      }
+      input:focus { outline: 3px solid #fdba74; border-color: #f97316; }
+      button {
+        width: 100%; margin-top: 20px; padding: 14px; font: inherit; font-weight: 700;
+        color: #fff; background: #c2410c; border: 0; border-radius: 12px; cursor: pointer;
+      }
+      button:hover { background: #9a3412; }
+      button:disabled { opacity: 0.6; cursor: default; }
+      #message { min-height: 44px; margin: 12px 0 0; font-size: 14px; color: #b91c1c; }
+    </style>
+  </head>
+  <body>
+    <h1>Connect to your college server</h1>
+    <p>Enter the address of the Language Lab server. Ask your lab administrator if you don't know it.</p>
+    <form id="form">
+      <label for="address">Server address</label>
+      <input id="address" placeholder="192.168.1.10" autocomplete="off" spellcheck="false" autofocus />
+      <button id="save" type="submit">Connect</button>
+      <div id="message" role="alert"></div>
+    </form>
+    <script src="setup.js"></script>
+  </body>
+</html>

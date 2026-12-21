@@ -1,10 +1,21 @@
 import withBundleAnalyzer from "@next/bundle-analyzer";
 
+// Set only by scripts/build-desktop.mjs; the web build is unaffected.
+const isDesktopBuild = process.env.DESKTOP_BUILD === "true";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(isDesktopBuild && {
+    output: "standalone",
+    distDir: ".next-desktop",
+    outputFileTracingRoot: import.meta.dirname,
+  }),
   /* config options here */
   reactCompiler: false,
   images: {
+    // Photos live on each college's own server, whose address isn't known at
+    // build time, so the image optimizer would reject them.
+    unoptimized: isDesktopBuild,
     remotePatterns:
       process.env.NODE_ENV === "production"
         ? [
