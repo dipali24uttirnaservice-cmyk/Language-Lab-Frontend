@@ -23,12 +23,22 @@
       p { margin: 0 0 12px; font-size: 15px; color: #475569; text-wrap: balance; }
       strong { color: #0f172a; }
       label { display: block; margin: 24px 0 8px; font-size: 14px; font-weight: 600; text-align: left; }
-      input {
-        display: block; width: 100%; height: 48px; padding: 0 16px; font: inherit; font-size: 16px;
+      .address { display: flex; gap: 8px; }
+      input, select {
+        display: block; min-width: 0; height: 48px; padding: 0 16px; font: inherit; font-size: 16px;
         color: inherit; background: #fff; border: 1px solid #cbd5e1; border-radius: 16px;
       }
+      input { flex: 1; }
+      select {
+        width: 112px; padding-right: 32px; cursor: pointer; appearance: none;
+        background-image:
+          linear-gradient(45deg, transparent 50%, #475569 50%), linear-gradient(-45deg, transparent 50%, #475569 50%);
+        background-position: right 20px center, right 15px center;
+        background-size: 5px 5px;
+        background-repeat: no-repeat;
+      }
       input::placeholder { color: #64748b; }
-      input:focus { outline: 4px solid oklch(95.4% 0.038 75.164); border-color: oklch(75% 0.183 55.934); }
+      input:focus, select:focus { outline: 4px solid oklch(95.4% 0.038 75.164); border-color: oklch(75% 0.183 55.934); }
       button {
         display: block; width: 100%; height: 48px; margin-top: 12px; font: inherit; font-size: 16px; font-weight: 700;
         color: #fff; background: var(--orange); border: 1px solid var(--orange); border-radius: 16px; cursor: pointer;
@@ -49,16 +59,22 @@
     <section id="offline" hidden>
       <h1>Uttirna AI Server is not available</h1>
       <p>Could not connect to <strong id="current"></strong>.</p>
-      <p>Check that the server is on and this PC is on the same network.</p>
+      <p>Check that the server is on and this PC is connected to the network.</p>
       <p id="status" role="status">Connecting…</p>
       <button id="retry" type="button">Try again</button>
       <button id="change" type="button" class="secondary">Change server address</button>
     </section>
     <form id="form" hidden>
       <h1>Connect to Uttirna AI Server</h1>
-      <p>Enter the server IP address to continue.</p>
+      <p>Enter the server IP address or domain to continue.</p>
       <label for="address">Server address</label>
-      <input id="address" placeholder="192.168.1.10" autocomplete="off" spellcheck="false" autofocus />
+      <div class="address">
+        <select id="scheme" aria-label="HTTP or HTTPS">
+          <option value="http">HTTP</option>
+          <option value="https">HTTPS</option>
+        </select>
+        <input id="address" placeholder="Server IP or domain" autocomplete="off" spellcheck="false" autofocus />
+      </div>
       <button id="save" type="submit">Connect</button>
       <button id="cancel" type="button" class="secondary" hidden>Cancel</button>
       <div id="message" role="alert"></div>

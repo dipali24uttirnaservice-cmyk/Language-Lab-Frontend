@@ -20,32 +20,51 @@ function configFiles() {
   return files;
 }
 
-// "192.168.1.10" -> "http://192.168.1.10:5000/api". An address typed with
-// http:// or https:// keeps its own port (or that scheme's default).
-function normalizeAddress(input) {
-  const text = String(input || "").trim().replace(/\/+$/, "");
-  if (!text) throw new Error("Enter the Uttirna AI Server address.");
+const INVALID = "Invalid address. Example: 192.168.1.10 or lab.college.com";
 
-  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(text);
+// The API addresses to try for what was typed, in order:
+//   https://lab.college.com -> https://lab.college.com/api
+//   http://192.168.1.10     -> port 5000 (the backend's own), then port 80
+//   any address with a port -> exactly that port
+function candidateUrls(input) {
+  const text = String(input || "").trim().replace(/\/+$/, "");
+  const match = /^(https?):\/\/(.+)$/i.exec(text);
+  if (!match) throw new Error("Enter the server IP address or domain.");
+
   let url;
   try {
-    url = new URL(hasScheme ? text : `http://${text}`);
+    url = new URL(text);
   } catch {
-    throw new Error("Invalid address. Example: 192.168.1.10");
+    throw new Error(INVALID);
   }
-  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
-    throw new Error("Invalid address. Example: 192.168.1.10");
-  }
-  if (!hasScheme && !url.port) url.port = DEFAULT_BACKEND_PORT;
+  if (url.username || url.password || url.search || url.hash) throw new Error(INVALID);
 
-  const basePath = url.pathname === "/" ? "/api" : url.pathname;
-  return `${url.origin}${basePath}`;
+  const toApiUrl = () => `${url.origin}${url.pathname === "/" ? "/api" : url.pathname}`;
+  const urls = [toApiUrl()];
+  const hasPort = /^[^/]*:\d+(\/|$)/.test(match[2]);
+  if (url.protocol === "http:" && !hasPort) {
+    url.port = DEFAULT_BACKEND_PORT;
+    urls.unshift(toApiUrl());
+  }
+  return urls;
+}
+
+// Resolves with the API address that answered.
+async function find(input) {
+  const urls = candidateUrls(input);
+  const results = await Promise.allSettled(urls.map(test));
+  const working = results.findIndex((result) => result.status === "fulfilled");
+  if (working !== -1) return urls[working];
+  // Prefer the reason from a server that answered over "not available".
+  const reasons = results.map((result) => result.reason);
+  throw reasons.find((reason) => reason.answered) || reasons[0];
 }
 
 function load() {
   for (const file of configFiles()) {
     try {
-      return normalizeAddress(JSON.parse(fs.readFileSync(file, "utf8")).apiUrl);
+      const { apiUrl } = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (/^https?:$/.test(new URL(apiUrl).protocol)) return apiUrl;
     } catch {
       // missing or unreadable: try the next location
     }
@@ -85,6 +104,8 @@ function requestOptions(url) {
   return { ca: trustedCertificates };
 }
 
+const failure = (message, answered) => Object.assign(new Error(message), { answered });
+
 const clientFor = (url) => (url.protocol === "https:" ? https : http);
 
 // Uses the same public endpoint the student login page calls.
@@ -99,27 +120,32 @@ function test(apiUrl) {
         if (body.length > 5_000_000) request.destroy(new Error("Unexpected response"));
       });
       response.on("end", () => {
+        const { statusCode, headers } = response;
+        if (url.protocol === "http:" && statusCode >= 300 && statusCode < 400 && /^https:/i.test(headers.location)) {
+          reject(failure("This server uses HTTPS. Select HTTPS and try again.", true));
+          return;
+        }
         try {
-          if (response.statusCode !== 200) throw new Error();
+          if (statusCode !== 200) throw new Error();
           if (!Array.isArray(JSON.parse(body).data)) throw new Error();
           resolve();
         } catch {
-          reject(new Error("No Uttirna AI Server found at this address."));
+          reject(failure("No Uttirna AI Server found at this address.", true));
         }
       });
     });
     request.on("timeout", () => request.destroy(new Error("timeout")));
     request.on("error", (error) => {
-      const certificateProblem = /CERT|SELF_SIGNED|ALTNAME|UNABLE_TO/.test(error.code || "");
-      reject(
-        new Error(
-          certificateProblem
-            ? "Uttirna AI Server's security certificate is not trusted on this PC."
-            : "Uttirna AI Server is not available. Check the address and network.",
-        ),
-      );
+      const code = error.code || "";
+      if (/CERT|SELF_SIGNED|ALTNAME|UNABLE_TO/.test(code)) {
+        reject(failure("Uttirna AI Server's security certificate is not trusted on this PC.", true));
+      } else if (/SSL_WRONG_VERSION|SSL_PACKET_LENGTH|EPROTO/.test(code)) {
+        reject(failure("This server does not use HTTPS. Select HTTP and try again.", true));
+      } else {
+        reject(failure("Uttirna AI Server is not available. Check the address and network.", false));
+      }
     });
   });
 }
 
-module.exports = { load, save, test, normalizeAddress, clientFor, requestOptions };
+module.exports = { load, save, test, find, clientFor, requestOptions };

@@ -194,8 +194,7 @@ function registerSetupHandlers() {
   ipcMain.handle("setup:save-address", async (event, input) => {
     if (!fromSetup(event)) return { ok: false, message: "Not allowed." };
     try {
-      const nextUrl = serverAddress.normalizeAddress(input);
-      await serverAddress.test(nextUrl);
+      const nextUrl = await serverAddress.find(input);
       serverAddress.save(nextUrl);
       // The login is kept, so a student can carry on when the same server only
       // got a new IP. A different server rejects it and asks to log in again.
