@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+// Set only by scripts/build-desktop.mjs.
+const isDesktopApp = process.env.NEXT_PUBLIC_DESKTOP_APP === "true";
+
 export function middleware(request) {
   const token = request.cookies.get("token")?.value;
   const role = request.cookies.get("role")?.value;
@@ -21,6 +24,11 @@ export function middleware(request) {
       return NextResponse.redirect(
         new URL("/institute-dashboard", request.url)
       );
+    }
+
+    // Students log in from the desktop app only, not on the website.
+    if (pathname === "/student-login" && !isDesktopApp) {
+      return NextResponse.redirect(new URL("/", request.url));
     }
 
     return NextResponse.next();

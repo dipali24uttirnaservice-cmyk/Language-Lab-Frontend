@@ -13,7 +13,6 @@ import {
   Sparkles,
   Upload,
   RotateCcw,
-  GraduationCap,
   Building2,
 } from "lucide-react";
 import StatusModal from "@/app/components/molecules/StatusModal";
@@ -576,10 +575,6 @@ export default function InstituteLandingPageEditor() {
                         </span>
                       </div>
                       <div className="hidden sm:flex items-center gap-2.5">
-                        <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-semibold shadow">
-                          <GraduationCap size={14} />
-                          Student Login
-                        </span>
                         <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold shadow">
                           <Building2 size={14} />
                           Institute Login

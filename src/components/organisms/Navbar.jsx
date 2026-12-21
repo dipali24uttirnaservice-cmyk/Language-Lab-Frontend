@@ -5,10 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
-import {
-  GraduationCap,
-  Building2,
-} from "lucide-react";
+import { Building2 } from "lucide-react";
 import { useFeaturedInstitute } from "@/hooks/useFeaturedInstitute";
 import { resolveMediaUrl } from "@/utils/media";
 
@@ -68,28 +65,6 @@ export default function Navbar() {
 
           {/* Right Actions Block */}
         <div className="flex items-center gap-3">
-  {/* Student Login */}
-  <button
-  onClick={() => router.push("/student-login")}  
-    className="
-      flex items-center gap-2
-      px-5 py-2.5
-      rounded-xl
-      bg-gradient-to-r
-      from-amber-500
-      to-orange-500
-      text-white
-      font-semibold
-      shadow-lg
-      hover:shadow-xl
-      hover:scale-[1.02]
-      transition-all duration-300
-    "
-  >
-    <GraduationCap size={16} />
-    Student Login
-  </button>
-
   {/* Institute Login */}
  <button
   onClick={() => router.push("/login")}
