@@ -10,6 +10,20 @@ const root = path.join(import.meta.dirname, "..");
 const output = path.join(root, ".next-desktop");
 const standalone = path.join(output, "standalone");
 
+// Files in public/ that no student page shows. Left out to keep the installer
+// small; the website still has them.
+const NOT_IN_STUDENT_APP = new Set([
+  // not used by any page
+  "ai_coach.png",
+  "ai_female_coach.png",
+  "ai_male_coach.png",
+  // home page and institute landing page only
+  "image.jpg",
+  "image1.jpg",
+  "image2.png",
+  "mit",
+]);
+
 rmSync(output, { recursive: true, force: true });
 
 const nextCli = createRequire(import.meta.url).resolve("next/dist/bin/next");
@@ -40,7 +54,10 @@ buildSync({
 });
 
 // Next leaves these two out of the standalone folder on purpose.
-cpSync(path.join(root, "public"), path.join(standalone, "public"), { recursive: true });
+cpSync(path.join(root, "public"), path.join(standalone, "public"), {
+  recursive: true,
+  filter: (file) => !NOT_IN_STUDENT_APP.has(path.relative(path.join(root, "public"), file)),
+});
 cpSync(path.join(output, "static"), path.join(standalone, ".next-desktop", "static"), { recursive: true });
 
 // Next copies .env files in; the installer must not carry this machine's.

@@ -16,6 +16,8 @@ extraResources:
     to: student-ui/node_modules
     filter: ["**/*"]
 npmRebuild: false
+# The browser's own menus and messages; the app is in English.
+electronLanguages: [en-US]
 # Makes electron-builder write latest.yml. The real address is the college
 # server each PC is connected to; see electron/updater.cjs.
 publish:
