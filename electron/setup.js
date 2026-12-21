@@ -16,12 +16,12 @@ let retryTimer = null;
 async function retry() {
   clearTimeout(retryTimer);
   byId("retry").disabled = true;
-  status.textContent = "Trying to connect again…";
+  status.textContent = "Connecting…";
   const ok = await window.setup.retry();
   if (ok || offline.hidden) return;
 
   byId("retry").disabled = false;
-  status.textContent = "Still not reachable. The app keeps trying by itself.";
+  status.textContent = "Reconnecting automatically…";
   clearTimeout(retryTimer);
   retryTimer = setTimeout(retry, RETRY_EVERY_MS);
 }

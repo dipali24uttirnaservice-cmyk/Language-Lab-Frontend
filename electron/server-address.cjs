@@ -24,17 +24,17 @@ function configFiles() {
 // http:// or https:// keeps its own port (or that scheme's default).
 function normalizeAddress(input) {
   const text = String(input || "").trim().replace(/\/+$/, "");
-  if (!text) throw new Error("Enter the college server address.");
+  if (!text) throw new Error("Enter the Uttirna AI Server address.");
 
   const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(text);
   let url;
   try {
     url = new URL(hasScheme ? text : `http://${text}`);
   } catch {
-    throw new Error("That address is not valid. Example: 192.168.1.10");
+    throw new Error("Invalid address. Example: 192.168.1.10");
   }
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
-    throw new Error("That address is not valid. Example: 192.168.1.10");
+    throw new Error("Invalid address. Example: 192.168.1.10");
   }
   if (!hasScheme && !url.port) url.port = DEFAULT_BACKEND_PORT;
 
@@ -104,7 +104,7 @@ function test(apiUrl) {
           if (!Array.isArray(JSON.parse(body).data)) throw new Error();
           resolve();
         } catch {
-          reject(new Error("Something answered at that address, but it is not the Language Lab server."));
+          reject(new Error("No Uttirna AI Server found at this address."));
         }
       });
     });
@@ -114,8 +114,8 @@ function test(apiUrl) {
       reject(
         new Error(
           certificateProblem
-            ? "The server's HTTPS certificate is not trusted on this PC."
-            : "Could not reach the server. Check the address and the network connection.",
+            ? "Uttirna AI Server's security certificate is not trusted on this PC."
+            : "Uttirna AI Server is not available. Check the address and network.",
         ),
       );
     });

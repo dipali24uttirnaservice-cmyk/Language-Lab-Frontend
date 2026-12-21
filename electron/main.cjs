@@ -6,6 +6,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell } = require("e
 const serverAddress = require("./server-address.cjs");
 const { startGateway } = require("./gateway.cjs");
 const { startNextServer } = require("./next-server.cjs");
+const { createUpdater } = require("./updater.cjs");
 
 const APP_TITLE = "Uttirna DigiLabs Student";
 const SETUP_PAGE = path.join(__dirname, "setup.html");
@@ -18,6 +19,8 @@ let gateway = null;
 let nextServer = null;
 let mainWindow = null;
 let setupWindow = null;
+let updater = null;
+let mainWindowOpenedAt = 0;
 
 const isAppUrl = (url) => {
   try {
@@ -111,6 +114,7 @@ function createMainWindow() {
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
+  mainWindowOpenedAt = Date.now();
   mainWindow.webContents.on("did-navigate", checkServerOnLoginPage);
   mainWindow.webContents.on("did-navigate-in-page", checkServerOnLoginPage);
   mainWindow.loadURL(`${gateway.origin}/student-login`);
@@ -126,7 +130,7 @@ function openSetup(view) {
   }
   setupWindow = new BrowserWindow({
     title: APP_TITLE,
-    width: 520,
+    width: 480,
     height: 640,
     resizable: false,
     maximizable: false,
@@ -150,11 +154,15 @@ function openSetup(view) {
 const isOnLoginPage = () =>
   Boolean(mainWindow) && new URL(mainWindow.webContents.getURL()).pathname === "/student-login";
 
+// Restarting is harmless on the login page or right after opening the app.
+const canOfferRestart = () => isOnLoginPage() || Date.now() - mainWindowOpenedAt < 20_000;
+
 function connected() {
   if (!mainWindow) createMainWindow();
   // The login page loads its licence list once, so it needs a fresh start. Any
   // other page is left alone: the student may have unsaved answers on it.
   else if (isOnLoginPage()) mainWindow.webContents.reload();
+  updater?.check();
   setImmediate(() => setupWindow?.close());
 }
 
@@ -234,6 +242,9 @@ function createMenu() {
 }
 
 async function start() {
+  // An installed app has its own icon; `electron .` on a Mac shows Electron's.
+  if (!app.isPackaged) app.dock?.setIcon(path.join(__dirname, "icon.png"));
+
   apiUrl = serverAddress.load();
   registerSetupHandlers();
   configurePermissions();
@@ -248,13 +259,16 @@ async function start() {
 
   nextServer = await startNextServer(NEXT_DIR, () => fatal("The app stopped unexpectedly."));
   gateway = await startGateway({ nextPort: nextServer.port, getApiUrl: () => apiUrl });
+  if (app.isPackaged) {
+    updater = createUpdater({ origin: gateway.origin, getWindow: () => mainWindow, canOfferRestart });
+  }
 
   if (!apiUrl) {
     openSetup("change");
     return;
   }
   const slow = new Promise((resolve) => setTimeout(() => resolve(false), 1000));
-  if (await Promise.race([reachable, slow])) createMainWindow();
+  if (await Promise.race([reachable, slow])) connected();
   else openSetup("offline");
 }
 

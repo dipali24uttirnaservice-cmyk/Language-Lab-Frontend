@@ -17,6 +17,7 @@
 /.next/
 /.next-desktop/
 /dist-desktop/
+/electron/vendor/
 /out/
 
 # production

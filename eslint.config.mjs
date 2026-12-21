@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     ".next/**",
     ".next-desktop/**",
     "dist-desktop/**",
+    "electron/vendor/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

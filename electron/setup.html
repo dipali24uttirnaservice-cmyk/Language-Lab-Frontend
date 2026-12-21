@@ -8,48 +8,55 @@
     />
     <title>Uttirna DigiLabs Student</title>
     <style>
+      /* Same orange as the student login page (Tailwind orange-500 / 600). */
+      :root { --orange: oklch(70.5% 0.213 47.604); --orange-dark: oklch(64.6% 0.222 41.116); }
       * { box-sizing: border-box; }
       body {
-        margin: 0; min-height: 100vh; padding: 40px;
-        display: flex; flex-direction: column; justify-content: center;
-        font-family: "Segoe UI", system-ui, sans-serif; color: #0f172a; background: #fff7ed;
+        margin: 0; min-height: 100vh; padding: 32px 48px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.5; text-align: center;
+        color: #0f172a; background: #fff;
       }
-      .logo { width: 112px; height: 112px; margin-bottom: 20px; }
-      h1 { margin: 0 0 8px; font-size: 26px; }
-      p { margin: 0 0 24px; color: #475569; line-height: 1.5; }
-      label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+      .logo { display: block; width: 128px; height: 128px; margin-bottom: 24px; }
+      section, form { width: 100%; max-width: 384px; }
+      h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; }
+      p { margin: 0 0 12px; font-size: 15px; color: #475569; text-wrap: balance; }
+      strong { color: #0f172a; }
+      label { display: block; margin: 24px 0 8px; font-size: 14px; font-weight: 600; text-align: left; }
       input {
-        width: 100%; padding: 14px 16px; font: inherit; font-size: 16px;
-        border: 1px solid #cbd5e1; border-radius: 12px; background: #fff;
+        display: block; width: 100%; height: 48px; padding: 0 16px; font: inherit; font-size: 16px;
+        color: inherit; background: #fff; border: 1px solid #cbd5e1; border-radius: 16px;
       }
-      input:focus { outline: 3px solid #fdba74; border-color: #f97316; }
+      input::placeholder { color: #64748b; }
+      input:focus { outline: 4px solid oklch(95.4% 0.038 75.164); border-color: oklch(75% 0.183 55.934); }
       button {
-        width: 100%; margin-top: 20px; padding: 14px; font: inherit; font-weight: 700;
-        color: #fff; background: #c2410c; border: 0; border-radius: 12px; cursor: pointer;
+        display: block; width: 100%; height: 48px; margin-top: 12px; font: inherit; font-size: 16px; font-weight: 700;
+        color: #fff; background: var(--orange); border: 1px solid var(--orange); border-radius: 16px; cursor: pointer;
       }
-      button:hover { background: #9a3412; }
+      button:hover { background: var(--orange-dark); }
+      button:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
       button:disabled { opacity: 0.6; cursor: default; }
-      button.secondary { margin-top: 12px; color: #9a3412; background: #fff; border: 1px solid #fdba74; }
-      button.secondary:hover { background: #ffedd5; }
-      section p { margin-bottom: 12px; }
-      #status { font-size: 14px; }
+      button.secondary { color: #334155; background: #fff; border-color: #cbd5e1; }
+      button.secondary:hover { background: #f1f5f9; }
+      #save { margin-top: 16px; }
+      #status { min-height: 23px; margin: 20px 0; font-size: 14px; }
+      #message { min-height: 42px; margin-top: 12px; font-size: 14px; color: #b3261e; text-wrap: balance; }
       [hidden] { display: none; }
-      #message { min-height: 44px; margin: 12px 0 0; font-size: 14px; color: #b91c1c; }
     </style>
   </head>
   <body>
     <img class="logo" src="icon.png" alt="Uttirna DigiLabs" />
     <section id="offline" hidden>
-      <h1>Main server is not reachable</h1>
-      <p>The app could not connect to <strong id="current"></strong>.</p>
-      <p>Please check that the server is on and this PC is connected to the college network.</p>
-      <p id="status" role="status">Trying to connect again…</p>
+      <h1>Uttirna AI Server is not available</h1>
+      <p>Could not connect to <strong id="current"></strong>.</p>
+      <p>Check that the server is on and this PC is on the same network.</p>
+      <p id="status" role="status">Connecting…</p>
       <button id="retry" type="button">Try again</button>
       <button id="change" type="button" class="secondary">Change server address</button>
     </section>
     <form id="form" hidden>
-      <h1>Connect to the main server</h1>
-      <p>Enter the IP address of the main server. Ask your lab administrator if you don't know it.</p>
+      <h1>Connect to Uttirna AI Server</h1>
+      <p>Enter the server IP address to continue.</p>
       <label for="address">Server address</label>
       <input id="address" placeholder="192.168.1.10" autocomplete="off" spellcheck="false" autofocus />
       <button id="save" type="submit">Connect</button>

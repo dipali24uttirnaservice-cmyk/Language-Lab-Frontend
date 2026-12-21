@@ -16,6 +16,11 @@ extraResources:
     to: student-ui/node_modules
     filter: ["**/*"]
 npmRebuild: false
+# Makes electron-builder write latest.yml. The real address is the college
+# server each PC is connected to; see electron/updater.cjs.
+publish:
+  provider: generic
+  url: http://127.0.0.1/
 win:
   icon: electron/icon.png
   target:

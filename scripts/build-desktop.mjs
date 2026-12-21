@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, readdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { buildSync } from "esbuild";
 
 const root = path.join(import.meta.dirname, "..");
 const output = path.join(root, ".next-desktop");
@@ -27,6 +28,16 @@ const build = spawnSync(process.execPath, [nextCli, "build"], {
   },
 });
 if (build.status !== 0) process.exit(build.status ?? 1);
+
+// One file, so the installer doesn't need a node_modules folder for the updater.
+buildSync({
+  entryPoints: [createRequire(import.meta.url).resolve("electron-updater")],
+  outfile: path.join(root, "electron", "vendor", "electron-updater.cjs"),
+  bundle: true,
+  platform: "node",
+  external: ["electron"],
+  logLevel: "error",
+});
 
 // Next leaves these two out of the standalone folder on purpose.
 cpSync(path.join(root, "public"), path.join(standalone, "public"), { recursive: true });

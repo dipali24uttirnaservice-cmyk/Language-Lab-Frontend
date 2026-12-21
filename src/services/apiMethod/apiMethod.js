@@ -83,9 +83,9 @@ api.interceptors.response.use(
       usePopupStore
         .getState()
         .showPopup(
-          isDesktopApp ? "Main server is not reachable" : "Connection Error",
+          isDesktopApp ? "Uttirna AI Server is not available" : "Connection Error",
           isDesktopApp
-            ? "Your work is still on this screen. Please wait and try again, or tell your lab administrator."
+            ? "Your work is still on this screen. Please try again shortly."
             : "Network error. Please check your internet connection.",
           {
             onConfirm: () => {
