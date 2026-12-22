@@ -1085,12 +1085,20 @@ function ActiveQuiz({
     return () => clearInterval(timerRef.current);
   }, [selectedModule.time_limit_sec]);
 
-  // Separate useEffect to handle time expiration safely outside render phase
+  // The parent passes a new onTimeUp on every render. Keep the latest one in a
+  // ref so the effect below runs only when timeLeft changes: depending on
+  // onTimeUp made "time up" fire again on every re-render, in an endless loop.
+  const onTimeUpRef = useRef(onTimeUp);
   useEffect(() => {
-    if (timeLeft === 0 && onTimeUp) {
-      onTimeUp();
-    }
-  }, [timeLeft, onTimeUp]);
+    onTimeUpRef.current = onTimeUp;
+  }, [onTimeUp]);
+
+  // Runs once, when the countdown reaches 0.
+  useEffect(() => {
+    if (timeLeft !== 0) return;
+    clearInterval(timerRef.current);
+    onTimeUpRef.current?.();
+  }, [timeLeft]);
 
   const questions = selectedModule.questions || [];
   const total = questions.length;
